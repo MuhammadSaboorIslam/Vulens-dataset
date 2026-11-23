@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vulens</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">◎</span> Vulens</div>
+    <nav id="nav" class="nav hidden" aria-label="Main">
+      <a href="#/dashboard" data-perm="result:read">Dashboard</a>
+      <a href="#/analyze" data-perm="sample:write">Analyze</a>
+      <a href="#/history" data-perm="result:read">History</a>
+      <a href="#/dataset" data-perm="sample:write">Dataset</a>
+      <a href="#/admin" data-perm="config:read">Admin</a>
+    </nav>
+    <div id="who" class="who hidden">
+      <a id="who-name" href="#/account" title="Account settings"></a> <span id="who-role" class="pill"></span>
+      <button id="logout" class="link">Sign out</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <h1 id="page-title" class="sr-only">Vulens</h1>
+  <main id="view" tabindex="-1" aria-labelledby="page-title">
+    <section class="card narrow">
+      <p>Loading…</p>
+      <noscript>Vulens needs JavaScript enabled.</noscript>
+    </section>
+  </main>
+
+  <footer class="foot">Vulens · local demo build · pages are parsed, never executed or fetched</footer>
+</body>
+</html>
