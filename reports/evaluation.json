@@ -1,0 +1,777 @@
+{
+  "generated_at": "2026-11-30T04:56:28+00:00",
+  "dataset": {
+    "path": "reports/features*.csv",
+    "name": "PhreshPhish-2000",
+    "sets": [
+      "dataset",
+      "homepages_holdout",
+      "homepages_sample",
+      "live_phishing",
+      "login_pages"
+    ],
+    "pages": 4000,
+    "phishing": 1400,
+    "benign": 2600,
+    "skipped": 0,
+    "train": 2590,
+    "test": 1410,
+    "test_size": 0.3,
+    "seed": 42
+  },
+  "versions": {
+    "features": "features-2.2",
+    "rules": "rules-2.2"
+  },
+  "config_default": {
+    "phishing_threshold": 0.7,
+    "suspicious_threshold": 0.4,
+    "ml_weight": 0.6,
+    "disabled_rules": []
+  },
+  "config": {
+    "phishing_threshold": 0.49,
+    "suspicious_threshold": 0.38,
+    "ml_weight": 0.8,
+    "disabled_rules": []
+  },
+  "cross_validation": {
+    "logistic_regression": {
+      "oof_f1@0.5": 0.8809,
+      "oof_roc_auc": 0.9569
+    },
+    "random_forest": {
+      "oof_f1@0.5": 0.9097,
+      "oof_roc_auc": 0.9765
+    }
+  },
+  "served_algorithm": "random_forest",
+  "feature_order": [
+    "url_length",
+    "num_dots",
+    "num_subdomains",
+    "has_ip_host",
+    "has_at_symbol",
+    "hyphens_in_host",
+    "uses_https",
+    "suspicious_url_tokens",
+    "has_punycode",
+    "suspicious_tld",
+    "path_depth",
+    "has_port",
+    "num_forms",
+    "num_password_inputs",
+    "external_form_action",
+    "empty_or_js_form_action",
+    "num_iframes",
+    "hidden_iframes",
+    "external_link_ratio",
+    "null_link_ratio",
+    "external_script_ratio",
+    "has_meta_refresh",
+    "obfuscation_hits",
+    "disables_right_click",
+    "brand_mentions",
+    "brand_domain_mismatch",
+    "urgency_terms",
+    "credential_terms",
+    "external_favicon",
+    "external_logo",
+    "title_brand_mismatch",
+    "hidden_elements",
+    "form_action_ip",
+    "data_uri_count",
+    "lookalike_brand_host",
+    "brand_in_subdomain",
+    "minimal_login_page",
+    "free_hosting",
+    "url_shortener",
+    "brand_in_host",
+    "brand_typo_host",
+    "host_entropy",
+    "digits_in_host",
+    "query_length",
+    "num_inputs",
+    "hidden_inputs",
+    "email_inputs",
+    "login_terms",
+    "external_resource_ratio",
+    "tracker_iframes",
+    "brand_asset_hotlink",
+    "wallet_seed_request",
+    "claimed_brand_owned"
+  ],
+  "dropped_size_features": true,
+  "fixtures": [
+    {
+      "file": "benign_article.html",
+      "expected": "benign",
+      "actual": "benign",
+      "score": 0.139,
+      "ml": 0.1738,
+      "rules": [],
+      "pass": true
+    },
+    {
+      "file": "benign_bank_login.html",
+      "expected": "benign",
+      "actual": "benign",
+      "score": 0.1706,
+      "ml": 0.2132,
+      "rules": [],
+      "pass": true
+    },
+    {
+      "file": "phish_brand_clone.html",
+      "expected": "phishing",
+      "actual": "phishing",
+      "score": 0.8815,
+      "ml": 0.8547,
+      "rules": [
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R08",
+        "R11",
+        "R12",
+        "R13",
+        "R15",
+        "R23"
+      ],
+      "pass": true
+    },
+    {
+      "file": "phish_ip_host.html",
+      "expected": "phishing",
+      "actual": "phishing",
+      "score": 0.6686,
+      "ml": 0.5997,
+      "rules": [
+        "R01",
+        "R04",
+        "R05",
+        "R07",
+        "R11",
+        "R13",
+        "R20"
+      ],
+      "pass": true
+    },
+    {
+      "file": "edge_brand_mention_article.html",
+      "expected": "benign",
+      "actual": "phishing",
+      "score": 0.6775,
+      "ml": 0.8469,
+      "rules": [],
+      "pass": false
+    },
+    {
+      "file": "edge_malformed.html",
+      "expected": "benign",
+      "actual": "suspicious",
+      "score": 0.3808,
+      "ml": 0.476,
+      "rules": [],
+      "pass": false
+    },
+    {
+      "file": "benign_bank_portal.html",
+      "expected": "benign",
+      "actual": "benign",
+      "score": 0.0963,
+      "ml": 0.1204,
+      "rules": [],
+      "pass": true
+    }
+  ],
+  "results": {
+    "rules_only@0.40": {
+      "accuracy": 0.7709,
+      "precision": 0.7487,
+      "recall": 0.3476,
+      "f1": 0.4748,
+      "false_positive_rate": 0.0495,
+      "confusion_matrix": {
+        "tn": 941,
+        "fp": 49,
+        "fn": 274,
+        "tp": 146
+      },
+      "roc_auc": 0.8223
+    },
+    "logistic_regression@0.5": {
+      "accuracy": 0.9099,
+      "precision": 0.8672,
+      "recall": 0.8238,
+      "f1": 0.8449,
+      "false_positive_rate": 0.0535,
+      "confusion_matrix": {
+        "tn": 937,
+        "fp": 53,
+        "fn": 74,
+        "tp": 346
+      },
+      "roc_auc": 0.9394
+    },
+    "random_forest@0.5": {
+      "accuracy": 0.9298,
+      "precision": 0.9213,
+      "recall": 0.8357,
+      "f1": 0.8764,
+      "false_positive_rate": 0.0303,
+      "confusion_matrix": {
+        "tn": 960,
+        "fp": 30,
+        "fn": 69,
+        "tp": 351
+      },
+      "roc_auc": 0.9696
+    },
+    "hybrid_untuned@0.40 (LR, w=0.6)": {
+      "accuracy": 0.9184,
+      "precision": 0.9045,
+      "recall": 0.8119,
+      "f1": 0.8557,
+      "false_positive_rate": 0.0364,
+      "confusion_matrix": {
+        "tn": 954,
+        "fp": 36,
+        "fn": 79,
+        "tp": 341
+      },
+      "roc_auc": 0.9477
+    },
+    "served@suspicious": {
+      "accuracy": 0.9305,
+      "precision": 0.8908,
+      "recall": 0.8738,
+      "f1": 0.8822,
+      "false_positive_rate": 0.0455,
+      "confusion_matrix": {
+        "tn": 945,
+        "fp": 45,
+        "fn": 53,
+        "tp": 367
+      },
+      "roc_auc": 0.9717
+    },
+    "served@phishing": {
+      "accuracy": 0.927,
+      "precision": 0.949,
+      "recall": 0.7976,
+      "f1": 0.8668,
+      "false_positive_rate": 0.0182,
+      "confusion_matrix": {
+        "tn": 972,
+        "fp": 18,
+        "fn": 85,
+        "tp": 335
+      },
+      "roc_auc": 0.9717
+    }
+  },
+  "results_by_set": {
+    "dataset": {
+      "pages": 600,
+      "phishing": 300,
+      "benign": 300,
+      "served@suspicious": {
+        "accuracy": 0.9083,
+        "precision": 0.9554,
+        "recall": 0.8567,
+        "f1": 0.9033,
+        "false_positive_rate": 0.04,
+        "confusion_matrix": {
+          "tn": 288,
+          "fp": 12,
+          "fn": 43,
+          "tp": 257
+        }
+      },
+      "served@phishing": {
+        "accuracy": 0.8783,
+        "precision": 0.9871,
+        "recall": 0.7667,
+        "f1": 0.863,
+        "false_positive_rate": 0.01,
+        "confusion_matrix": {
+          "tn": 297,
+          "fp": 3,
+          "fn": 70,
+          "tp": 230
+        }
+      }
+    },
+    "homepages_holdout": {
+      "pages": 300,
+      "phishing": 0,
+      "benign": 300,
+      "served@suspicious": {
+        "accuracy": 0.9533,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0467,
+        "confusion_matrix": {
+          "tn": 286,
+          "fp": 14,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "served@phishing": {
+        "accuracy": 0.9733,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0267,
+        "confusion_matrix": {
+          "tn": 292,
+          "fp": 8,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    },
+    "homepages_sample": {
+      "pages": 300,
+      "phishing": 0,
+      "benign": 300,
+      "served@suspicious": {
+        "accuracy": 0.96,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.04,
+        "confusion_matrix": {
+          "tn": 288,
+          "fp": 12,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "served@phishing": {
+        "accuracy": 0.9833,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0167,
+        "confusion_matrix": {
+          "tn": 295,
+          "fp": 5,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    },
+    "live_phishing": {
+      "pages": 120,
+      "phishing": 120,
+      "benign": 0,
+      "served@suspicious": {
+        "accuracy": 0.9167,
+        "precision": 1.0,
+        "recall": 0.9167,
+        "f1": 0.9565,
+        "false_positive_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 10,
+          "tp": 110
+        }
+      },
+      "served@phishing": {
+        "accuracy": 0.875,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "false_positive_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 15,
+          "tp": 105
+        }
+      }
+    },
+    "login_pages": {
+      "pages": 90,
+      "phishing": 0,
+      "benign": 90,
+      "served@suspicious": {
+        "accuracy": 0.9222,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0778,
+        "confusion_matrix": {
+          "tn": 83,
+          "fp": 7,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "served@phishing": {
+        "accuracy": 0.9778,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0222,
+        "confusion_matrix": {
+          "tn": 88,
+          "fp": 2,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    }
+  },
+  "latency_full_pipeline": {
+    "pages_timed": 300,
+    "mean_ms": 96.65,
+    "median_ms": 72.6,
+    "p95_ms": 210.01,
+    "max_ms": 1369.39
+  },
+  "feature_extraction_ms": {
+    "mean": 63.49,
+    "p95": 215.0
+  },
+  "rule_coverage": [
+    {
+      "id": "R01",
+      "name": "IP address used as host",
+      "weight": 0.45,
+      "fires_on_phishing_pct": 0.1,
+      "fires_on_benign_pct": 0.0,
+      "precision": 1.0
+    },
+    {
+      "id": "R02",
+      "name": "'@' symbol in URL",
+      "weight": 0.35,
+      "fires_on_phishing_pct": 1.4,
+      "fires_on_benign_pct": 0.2,
+      "precision": 0.792
+    },
+    {
+      "id": "R03",
+      "name": "Password form posts to another domain",
+      "weight": 0.6,
+      "fires_on_phishing_pct": 3.1,
+      "fires_on_benign_pct": 0.3,
+      "precision": 0.846
+    },
+    {
+      "id": "R04",
+      "name": "Brand impersonation",
+      "weight": 0.5,
+      "fires_on_phishing_pct": 16.8,
+      "fires_on_benign_pct": 1.6,
+      "precision": 0.848
+    },
+    {
+      "id": "R05",
+      "name": "Credential request with urgency language",
+      "weight": 0.4,
+      "fires_on_phishing_pct": 8.8,
+      "fires_on_benign_pct": 1.9,
+      "precision": 0.711
+    },
+    {
+      "id": "R06",
+      "name": "Hidden iframe on a login page",
+      "weight": 0.25,
+      "fires_on_phishing_pct": 1.7,
+      "fires_on_benign_pct": 6.3,
+      "precision": 0.128
+    },
+    {
+      "id": "R07",
+      "name": "Obfuscated JavaScript on a login page",
+      "weight": 0.25,
+      "fires_on_phishing_pct": 0.9,
+      "fires_on_benign_pct": 0.8,
+      "precision": 0.371
+    },
+    {
+      "id": "R08",
+      "name": "Suspicious top-level domain",
+      "weight": 0.2,
+      "fires_on_phishing_pct": 11.6,
+      "fires_on_benign_pct": 0.3,
+      "precision": 0.953
+    },
+    {
+      "id": "R09",
+      "name": "Excessive subdomains",
+      "weight": 0.2,
+      "fires_on_phishing_pct": 1.4,
+      "fires_on_benign_pct": 0.3,
+      "precision": 0.69
+    },
+    {
+      "id": "R10",
+      "name": "Punycode host",
+      "weight": 0.35,
+      "fires_on_phishing_pct": 0.1,
+      "fires_on_benign_pct": 0.2,
+      "precision": 0.25
+    },
+    {
+      "id": "R11",
+      "name": "Login page without HTTPS",
+      "weight": 0.25,
+      "fires_on_phishing_pct": 1.1,
+      "fires_on_benign_pct": 0.2,
+      "precision": 0.8
+    },
+    {
+      "id": "R12",
+      "name": "Brand logo hot-linked from the real brand",
+      "weight": 0.35,
+      "fires_on_phishing_pct": 2.1,
+      "fires_on_benign_pct": 0.3,
+      "precision": 0.789
+    },
+    {
+      "id": "R13",
+      "name": "Brand in title but not in domain",
+      "weight": 0.25,
+      "fires_on_phishing_pct": 21.4,
+      "fires_on_benign_pct": 0.7,
+      "precision": 0.94
+    },
+    {
+      "id": "R14",
+      "name": "Meta-refresh redirect",
+      "weight": 0.15,
+      "fires_on_phishing_pct": 0.9,
+      "fires_on_benign_pct": 1.5,
+      "precision": 0.25
+    },
+    {
+      "id": "R15",
+      "name": "Mostly dead links",
+      "weight": 0.15,
+      "fires_on_phishing_pct": 11.4,
+      "fires_on_benign_pct": 0.8,
+      "precision": 0.879
+    },
+    {
+      "id": "R16",
+      "name": "Form submits to an IP address",
+      "weight": 0.45,
+      "fires_on_phishing_pct": 0.0,
+      "fires_on_benign_pct": 0.0,
+      "precision": null
+    },
+    {
+      "id": "R17",
+      "name": "Embedded data: / blob: document",
+      "weight": 0.3,
+      "fires_on_phishing_pct": 0.6,
+      "fires_on_benign_pct": 0.7,
+      "precision": 0.296
+    },
+    {
+      "id": "R18",
+      "name": "Look-alike brand domain",
+      "weight": 0.5,
+      "fires_on_phishing_pct": 0.0,
+      "fires_on_benign_pct": 0.0,
+      "precision": null
+    },
+    {
+      "id": "R19",
+      "name": "Brand name in an unrelated domain's subdomain",
+      "weight": 0.45,
+      "fires_on_phishing_pct": 3.9,
+      "fires_on_benign_pct": 0.0,
+      "precision": 0.982
+    },
+    {
+      "id": "R20",
+      "name": "Bare login page",
+      "weight": 0.2,
+      "fires_on_phishing_pct": 2.9,
+      "fires_on_benign_pct": 1.2,
+      "precision": 0.569
+    },
+    {
+      "id": "R21",
+      "name": "Free / anonymous hosting platform",
+      "weight": 0.2,
+      "fires_on_phishing_pct": 54.1,
+      "fires_on_benign_pct": 0.3,
+      "precision": 0.991
+    },
+    {
+      "id": "R22",
+      "name": "Link shortener or redirect service",
+      "weight": 0.3,
+      "fires_on_phishing_pct": 0.4,
+      "fires_on_benign_pct": 0.2,
+      "precision": 0.556
+    },
+    {
+      "id": "R23",
+      "name": "Brand name in an unrelated host",
+      "weight": 0.5,
+      "fires_on_phishing_pct": 4.8,
+      "fires_on_benign_pct": 0.2,
+      "precision": 0.918
+    },
+    {
+      "id": "R24",
+      "name": "Misspelled brand in host",
+      "weight": 0.5,
+      "fires_on_phishing_pct": 3.9,
+      "fires_on_benign_pct": 0.3,
+      "precision": 0.859
+    },
+    {
+      "id": "R25",
+      "name": "Wallet recovery phrase requested",
+      "weight": 0.6,
+      "fires_on_phishing_pct": 12.2,
+      "fires_on_benign_pct": 0.2,
+      "precision": 0.972
+    },
+    {
+      "id": "R26",
+      "name": "Login page on free hosting",
+      "weight": 0.4,
+      "fires_on_phishing_pct": 26.6,
+      "fires_on_benign_pct": 0.1,
+      "precision": 0.992
+    }
+  ],
+  "errors": {
+    "false_positives": 45,
+    "false_negatives": 53,
+    "rules_in_false_positives": {
+      "R13": 5,
+      "R04": 4,
+      "R10": 3,
+      "R15": 2,
+      "R20": 2,
+      "R05": 2,
+      "R21": 2,
+      "R26": 2,
+      "R23": 2,
+      "R08": 2,
+      "R09": 1,
+      "R11": 1,
+      "R14": 1,
+      "R22": 1,
+      "R03": 1,
+      "R06": 1,
+      "R19": 1
+    }
+  },
+  "top_features_lr": [
+    {
+      "feature": "free_hosting",
+      "coef": 2.064
+    },
+    {
+      "feature": "url_length",
+      "coef": 1.467
+    },
+    {
+      "feature": "hyphens_in_host",
+      "coef": 1.138
+    },
+    {
+      "feature": "hidden_iframes",
+      "coef": -1.009
+    },
+    {
+      "feature": "query_length",
+      "coef": -0.964
+    },
+    {
+      "feature": "suspicious_tld",
+      "coef": 0.923
+    },
+    {
+      "feature": "host_entropy",
+      "coef": 0.871
+    },
+    {
+      "feature": "uses_https",
+      "coef": -0.757
+    },
+    {
+      "feature": "brand_in_subdomain",
+      "coef": 0.755
+    },
+    {
+      "feature": "digits_in_host",
+      "coef": 0.724
+    },
+    {
+      "feature": "title_brand_mismatch",
+      "coef": 0.634
+    },
+    {
+      "feature": "null_link_ratio",
+      "coef": 0.537
+    }
+  ],
+  "top_features_rf": [
+    {
+      "feature": "free_hosting",
+      "importance": 0.1557
+    },
+    {
+      "feature": "host_entropy",
+      "importance": 0.1364
+    },
+    {
+      "feature": "external_link_ratio",
+      "importance": 0.0996
+    },
+    {
+      "feature": "hyphens_in_host",
+      "importance": 0.0602
+    },
+    {
+      "feature": "external_resource_ratio",
+      "importance": 0.0575
+    },
+    {
+      "feature": "url_length",
+      "importance": 0.0532
+    },
+    {
+      "feature": "null_link_ratio",
+      "importance": 0.0352
+    },
+    {
+      "feature": "suspicious_tld",
+      "importance": 0.0306
+    },
+    {
+      "feature": "hidden_iframes",
+      "importance": 0.0269
+    },
+    {
+      "feature": "digits_in_host",
+      "importance": 0.0261
+    },
+    {
+      "feature": "path_depth",
+      "importance": 0.0249
+    },
+    {
+      "feature": "external_script_ratio",
+      "importance": 0.0227
+    }
+  ],
+  "saved_model": "rf-20261129194808"
+}

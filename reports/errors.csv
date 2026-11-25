@@ -1,0 +1,99 @@
+type,set,file,url,hybrid_score,ml_prob,rule_score,rules_fired,top_model_features,decision
+false_negative,dataset,phishing_00008.html,,0.368,0.46,0.0,,url_length=113 (+0.134); free_hosting=0 (-0.088); external_link_ratio=0.25 (-0.071),benign
+false_negative,dataset,phishing_00018.html,,0.233,0.291,0.0,,external_link_ratio=0 (+0.154); host_entropy=2.732 (-0.133); free_hosting=0 (-0.069),benign
+false_negative,dataset,phishing_00049.html,,0.362,0.415,0.15,R15,null_link_ratio=0.974 (+0.135); host_entropy=3.67 (+0.135); external_link_ratio=0.026 (-0.097),benign
+false_positive,dataset,benign_00103.html,,0.422,0.477,0.2,R09,host_entropy=3.175 (-0.132); external_link_ratio=0 (+0.131); free_hosting=0 (-0.084),suspicious
+false_positive,dataset,benign_00113.html,,0.466,0.545,0.15,R15,host_entropy=3.978 (+0.183); external_link_ratio=0 (+0.098); free_hosting=0 (-0.096),suspicious
+false_negative,dataset,phishing_00087.html,,0.015,0.019,0.0,,host_entropy=2.646 (-0.079); external_link_ratio=0.211 (-0.069); hidden_iframes=2 (-0.063),benign
+false_negative,dataset,phishing_00089.html,,0.306,0.383,0.0,,external_link_ratio=0 (+0.153); free_hosting=0 (-0.082); host_entropy=3.303 (-0.063),benign
+false_negative,dataset,phishing_00095.html,,0.299,0.374,0.0,,uses_https=0 (+0.270); hidden_iframes=2 (-0.055); external_link_ratio=0.186 (-0.055),benign
+false_negative,dataset,phishing_00113.html,,0.358,0.448,0.0,,host_entropy=3.522 (+0.135); external_link_ratio=0 (+0.121); free_hosting=0 (-0.108),benign
+false_negative,dataset,phishing_00118.html,,0.153,0.192,0.0,,host_entropy=3.547 (+0.120); hidden_iframes=3 (-0.078); free_hosting=0 (-0.064),benign
+false_positive,dataset,benign_00187.html,,0.448,0.56,0.0,,external_resource_ratio=1 (+0.174); uses_https=0 (+0.171); free_hosting=0 (-0.084),suspicious
+false_negative,dataset,phishing_00130.html,,0.324,0.342,0.25,R13,title_brand_mismatch=1 (+0.196); host_entropy=3.278 (-0.078); free_hosting=0 (-0.066),benign
+false_positive,dataset,benign_00203.html,,0.432,0.54,0.0,,uses_https=0 (+0.264); external_link_ratio=0.095 (-0.122); free_hosting=0 (-0.082),suspicious
+false_negative,dataset,phishing_00134.html,,0.269,0.261,0.3,R22,external_resource_ratio=1 (+0.185); host_entropy=1.918 (-0.108); url_length=22 (-0.081),benign
+false_negative,dataset,phishing_00161.html,,0.364,0.455,0.0,,hyphens_in_host=1 (+0.211); host_entropy=3.085 (-0.131); external_link_ratio=0 (+0.104),benign
+false_negative,dataset,phishing_00172.html,,0.224,0.28,0.0,,external_link_ratio=0.867 (+0.160); url_length=19 (-0.074); host_entropy=3.122 (-0.069),benign
+false_negative,dataset,phishing_00182.html,,0.294,0.305,0.25,R07,digits_in_host=2 (+0.112); host_entropy=3.181 (-0.091); external_link_ratio=0.029 (-0.081),benign
+false_positive,dataset,benign_00274.html,,0.437,0.546,0.0,,external_resource_ratio=1 (+0.136); free_hosting=0 (-0.099); external_link_ratio=0 (+0.086),suspicious
+false_negative,dataset,phishing_00215.html,,0.047,0.059,0.0,,hidden_iframes=2 (-0.076); free_hosting=0 (-0.060); external_link_ratio=0.208 (-0.058),benign
+false_positive,dataset,benign_00379.html,,0.405,0.506,0.0,,hyphens_in_host=1 (+0.187); external_link_ratio=0 (+0.104); free_hosting=0 (-0.089),suspicious
+false_positive,dataset,benign_00386.html,,0.599,0.686,0.25,R13,hyphens_in_host=1 (+0.147); host_entropy=3.622 (+0.124); title_brand_mismatch=1 (+0.107),phishing
+false_negative,dataset,phishing_00270.html,,0.094,0.055,0.25,R06,hidden_iframes=6 (-0.069); host_entropy=3.252 (-0.068); external_link_ratio=0.075 (-0.057),benign
+false_positive,dataset,benign_00403.html,,0.417,0.471,0.2,R20,external_link_ratio=0 (+0.128); free_hosting=0 (-0.116); host_entropy=3.499 (+0.072),suspicious
+false_negative,dataset,phishing_00283.html,,0.186,0.233,0.0,,free_hosting=0 (-0.075); host_entropy=1.922 (-0.075); external_link_ratio=0.143 (-0.074),benign
+false_negative,dataset,phishing_00297.html,,0.36,0.451,0.0,,host_entropy=3.689 (+0.148); external_resource_ratio=1 (+0.108); free_hosting=0 (-0.096),benign
+false_negative,dataset,phishing_00320.html,,0.329,0.349,0.25,R13,title_brand_mismatch=1 (+0.135); free_hosting=0 (-0.080); external_link_ratio=0.04 (-0.065),benign
+false_negative,dataset,phishing_00349.html,,0.14,0.175,0.0,,external_link_ratio=0.136 (-0.106); host_entropy=2 (-0.093); free_hosting=0 (-0.068),benign
+false_negative,dataset,phishing_00376.html,,0.267,0.334,0.0,,host_entropy=2.725 (-0.088); external_link_ratio=0.043 (-0.076); free_hosting=0 (-0.075),benign
+false_negative,dataset,phishing_00379.html,,0.367,0.309,0.6,R25,host_entropy=3.078 (-0.101); free_hosting=0 (-0.073); url_length=25 (-0.059),benign
+false_negative,dataset,phishing_00410.html,,0.218,0.098,0.7,R04 R05,host_entropy=2.753 (-0.101); free_hosting=0 (-0.066); url_length=25 (-0.051),benign
+false_negative,dataset,phishing_00411.html,,0.057,0.071,0.0,,host_entropy=3.096 (-0.086); url_length=20 (-0.081); free_hosting=0 (-0.075),benign
+false_negative,dataset,phishing_00420.html,,0.317,0.186,0.843,R03 R06 R07 R17,hidden_iframes=4 (-0.090); free_hosting=0 (-0.067); external_link_ratio=0.194 (-0.052),benign
+false_negative,dataset,phishing_00443.html,,0.14,0.174,0.0,,external_link_ratio=0.2 (-0.132); free_hosting=0 (-0.090); external_resource_ratio=0.208 (-0.069),benign
+false_negative,dataset,phishing_00478.html,,0.159,0.199,0.0,,external_link_ratio=0 (+0.141); free_hosting=0 (-0.083); external_resource_ratio=0.167 (-0.079),benign
+false_positive,dataset,benign_00804.html,,0.502,0.628,0.0,,host_entropy=3.642 (+0.160); external_link_ratio=0 (+0.110); free_hosting=0 (-0.098),phishing
+false_positive,dataset,benign_00858.html,,0.388,0.485,0.0,,host_entropy=3.623 (+0.143); external_link_ratio=0 (+0.101); tracker_iframes=1 (-0.100),suspicious
+false_negative,dataset,phishing_00537.html,,0.326,0.408,0.0,,url_length=99 (+0.149); free_hosting=0 (-0.070); external_link_ratio=0.136 (-0.051),benign
+false_positive,dataset,benign_00879.html,,0.657,0.643,0.712,R05 R21 R26,free_hosting=1 (+0.332); host_entropy=3.639 (+0.105); hidden_iframes=2 (-0.092),phishing
+false_negative,dataset,phishing_00601.html,,0.027,0.034,0.0,,host_entropy=2.873 (-0.090); external_link_ratio=0.071 (-0.062); free_hosting=0 (-0.060),benign
+false_positive,dataset,benign_00982.html,,0.47,0.434,0.618,R05 R11 R15,uses_https=0 (+0.218); null_link_ratio=0.796 (+0.180); host_entropy=0 (-0.127),suspicious
+false_negative,dataset,phishing_00622.html,,0.282,0.352,0.0,,host_entropy=3.039 (-0.172); external_link_ratio=0 (+0.145); free_hosting=0 (-0.085),benign
+false_negative,dataset,phishing_00643.html,,0.318,0.398,0.0,,url_length=99 (+0.146); free_hosting=0 (-0.070); external_link_ratio=0.136 (-0.051),benign
+false_negative,dataset,phishing_00648.html,,0.269,0.227,0.438,R06 R07,host_entropy=2.896 (-0.083); hidden_iframes=5 (-0.065); external_link_ratio=0.264 (-0.061),benign
+false_negative,dataset,phishing_00670.html,,0.107,0.071,0.25,R06,host_entropy=2.873 (-0.084); external_link_ratio=0.021 (-0.055); free_hosting=0 (-0.052),benign
+false_negative,dataset,phishing_00691.html,,0.095,0.119,0.0,,external_link_ratio=0.034 (-0.109); free_hosting=0 (-0.077); host_entropy=3.326 (-0.069),benign
+false_negative,dataset,phishing_00712.html,,0.063,0.078,0.0,,host_entropy=2.646 (-0.077); external_link_ratio=0.211 (-0.067); free_hosting=0 (-0.060),benign
+false_negative,dataset,phishing_00723.html,,0.312,0.39,0.0,,uses_https=0 (+0.169); host_entropy=3.027 (-0.133); external_link_ratio=0 (+0.107),benign
+false_negative,dataset,phishing_00732.html,,0.121,0.151,0.0,,host_entropy=3.057 (-0.131); external_link_ratio=0 (+0.126); free_hosting=0 (-0.083),benign
+false_negative,dataset,phishing_00779.html,,0.275,0.343,0.0,,external_link_ratio=0 (+0.152); host_entropy=2.113 (-0.135); hidden_elements=19 (-0.076),benign
+false_negative,dataset,phishing_00845.html,,0.29,0.362,0.0,,host_entropy=2.914 (-0.169); query_length=52 (+0.102); external_link_ratio=0 (+0.098),benign
+false_negative,dataset,phishing_00884.html,,0.373,0.429,0.15,R15,null_link_ratio=1 (+0.232); external_link_ratio=0 (+0.096); hidden_elements=21 (-0.078),benign
+false_negative,dataset,phishing_00938.html,,0.193,0.142,0.4,R05,external_link_ratio=0.333 (-0.088); host_entropy=3.184 (-0.079); free_hosting=0 (-0.070),benign
+false_negative,dataset,phishing_00947.html,,0.298,0.322,0.2,R20,external_link_ratio=0 (+0.161); free_hosting=0 (-0.077); url_length=25 (-0.051),benign
+false_negative,dataset,phishing_00955.html,,0.312,0.39,0.0,,query_length=208 (+0.140); url_length=279 (+0.136); external_link_ratio=0.054 (-0.089),benign
+false_negative,dataset,phishing_00957.html,,0.16,0.2,0.0,,host_entropy=2.922 (-0.115); external_link_ratio=0.042 (-0.084); free_hosting=0 (-0.070),benign
+false_positive,homepages_holdout,benign_homeheld_00015.html,hxxps://registrar-servers[.]com/,0.525,0.656,0.0,,hyphens_in_host=1 (+0.187); external_link_ratio=1 (+0.119); free_hosting=0 (-0.094),phishing
+false_positive,homepages_holdout,benign_homeheld_00040.html,hxxps://passport[.]weibo[.]com/visitor/visitor?entry=miniblog&a=enter&url=https%3A%2F%2Fweibo[.]com%2F&domain=weibo[.]com&ua=Moz,0.536,0.67,0.0,,query_length=275 (+0.140); url_length=318 (+0.137); free_hosting=0 (-0.102),phishing
+false_positive,homepages_holdout,benign_homeheld_00043.html,hxxp://www[.]google[.]cn/,0.446,0.558,0.0,,uses_https=0 (+0.244); host_entropy=2.664 (-0.155); external_link_ratio=1 (+0.120),suspicious
+false_positive,homepages_holdout,benign_homeheld_00046.html,hxxps://aliexpress[.]com///_____tmd_____/punish?x5secdata=xfPJ3rN4_SZ0RX3qquKfLf4232728eItDaNnzzxFTIomn5PfsVA9GU4xIVvQ9ykQ,0.582,0.728,0.0,,external_resource_ratio=1 (+0.097); free_hosting=0 (-0.086); url_length=837 (+0.086),phishing
+false_positive,homepages_holdout,benign_homeheld_00086.html,hxxps://deepseek[.]com/en/,0.423,0.529,0.0,,external_link_ratio=0 (+0.176); host_entropy=2.732 (-0.167); free_hosting=0 (-0.072),suspicious
+false_positive,homepages_holdout,benign_homeheld_00183.html,hxxp://www[.]loobygamesonline[.]com/,0.576,0.72,0.0,,uses_https=0 (+0.170); free_hosting=0 (-0.119); external_link_ratio=1 (+0.100),phishing
+false_positive,homepages_holdout,benign_homeheld_00195.html,hxxps://witty-sand-06796de1e[.]2[.]azurestaticapps[.]net/links?host=1,0.766,0.958,0.0,,host_entropy=4.148 (+0.158); hyphens_in_host=2 (+0.121); digits_in_host=7 (+0.093),phishing
+false_positive,homepages_holdout,benign_homeheld_00216.html,hxxps://xn--l3ca4b6dsc1b[.]com/,0.619,0.686,0.35,R10,hyphens_in_host=2 (+0.179); digits_in_host=4 (+0.143); host_entropy=3.787 (+0.141),phishing
+false_positive,homepages_holdout,benign_homeheld_00228.html,hxxps://www[.]enable-javascript[.]com/,0.48,0.6,0.0,,hyphens_in_host=1 (+0.200); host_entropy=3.936 (+0.189); free_hosting=0 (-0.113),suspicious
+false_positive,homepages_holdout,benign_homeheld_00237.html,hxxps://adrta[.]com/robots[.]txt,0.486,0.607,0.0,,host_entropy=2.75 (-0.170); external_link_ratio=0 (+0.169); free_hosting=0 (-0.082),suspicious
+false_positive,homepages_holdout,benign_homeheld_00257.html,hxxps://verify[.]trip[.]com/static/tripVerify[.]html?returnUrl=https%3A%2F%2Fwww[.]trip[.]com%2F&ref=&bgref=w2ceUSide1dfV%2Bsmqgz6,0.455,0.569,0.0,,external_link_ratio=0 (+0.113); url_length=374 (+0.109); query_length=327 (+0.109),suspicious
+false_positive,homepages_holdout,benign_homeheld_00266.html,hxxps://iam[.]iponweb[.]net/auth/realms/iponweb/protocol/openid-connect/auth?approval_prompt=force&client_id=jira[.]iponweb[.]ne,0.545,0.681,0.0,,url_length=287 (+0.137); query_length=214 (+0.119); external_link_ratio=0 (+0.113),phishing
+false_positive,homepages_holdout,benign_homeheld_00267.html,hxxps://uchi[.]ru/xpvnsulc/?back_location=https%3A%2F%2Fuchi[.]ru%2F&hcheck=df118effd0d384cb55731794f0731ae5&request_datetim,0.67,0.838,0.0,,host_entropy=2.252 (-0.151); query_length=2022 (+0.142); url_length=2048 (+0.141),phishing
+false_positive,homepages_holdout,benign_homeheld_00300.html,hxxps://ad-delivery[.]net/,0.441,0.551,0.0,,hyphens_in_host=1 (+0.215); external_link_ratio=0 (+0.121); url_length=24 (-0.096),suspicious
+false_positive,homepages_sample,benign_home_00045.html,hxxps://r2zb9by05ne1mdf3-a[.]com/,0.666,0.833,0.0,,host_entropy=4.202 (+0.134); hyphens_in_host=1 (+0.116); free_hosting=0 (-0.104),phishing
+false_positive,homepages_sample,benign_home_00205.html,hxxps://xn--12c1ezaww[.]com/,0.51,0.55,0.35,R10,hyphens_in_host=2 (+0.203); digits_in_host=3 (+0.139); external_link_ratio=0.065 (-0.092),phishing
+false_positive,homepages_sample,benign_home_00251.html,hxxps://walink[.]com/,0.523,0.498,0.625,R04 R13,external_link_ratio=0 (+0.146); title_brand_mismatch=1 (+0.135); host_entropy=3.17 (-0.096),phishing
+false_positive,homepages_sample,benign_home_00300.html,hxxps://engage[.]cloud[.]microsoft/main/feed,0.513,0.516,0.5,R23,host_entropy=3.784 (+0.156); free_hosting=0 (-0.125); external_resource_ratio=1 (+0.089),phishing
+false_positive,homepages_sample,benign_home_00558.html,hxxps://hyperliquid[.]xyz/,0.546,0.632,0.2,R08,suspicious_tld=1 (+0.281); host_entropy=3.522 (+0.132); free_hosting=0 (-0.094),phishing
+false_positive,homepages_sample,benign_home_00576.html,hxxps://goldapple[.]ru/,0.48,0.429,0.681,R13 R14 R23,title_brand_mismatch=1 (+0.121); external_link_ratio=0 (+0.119); host_entropy=3.096 (-0.096),suspicious
+false_positive,homepages_sample,benign_home_00614.html,hxxps://carrd[.]com/,0.421,0.396,0.52,R21 R26,free_hosting=1 (+0.340); host_entropy=2.5 (-0.139); url_length=18 (-0.124),suspicious
+false_positive,homepages_sample,benign_home_00656.html,hxxps://portfolio[.]adobe[.]com/,0.384,0.481,0.0,,external_link_ratio=0 (+0.134); free_hosting=0 (-0.113); host_entropy=3.405 (+0.047),suspicious
+false_positive,homepages_sample,benign_home_00741.html,hxxps://ipxserve[.]com/lander,0.415,0.519,0.0,,external_link_ratio=0 (+0.158); free_hosting=0 (-0.084); num_dots=1 (+0.048),suspicious
+false_positive,homepages_sample,benign_home_00824.html,hxxps://tracker[.]cl/,0.398,0.498,0.0,,external_link_ratio=0 (+0.168); host_entropy=2.725 (-0.144); null_link_ratio=0.4 (+0.109),suspicious
+false_positive,homepages_sample,benign_home_00830.html,hxxps://wakuhyfeserucu[.]com/,0.481,0.601,0.0,,external_link_ratio=0 (+0.101); free_hosting=0 (-0.099); host_entropy=3.572 (+0.097),suspicious
+false_positive,homepages_sample,benign_home_00939.html,hxxps://tiny[.]cc/,0.399,0.389,0.44,R08 R22,suspicious_tld=1 (+0.309); host_entropy=2.252 (-0.092); external_link_ratio=0.333 (-0.064),suspicious
+false_negative,live_phishing,phishing_live_00078.html,hxxps://www[.]roblox[.]com[.]et/games/2753915549/Blox-Fruits?privateServerLinkCode=20050521686964129487128195074939,0.26,0.325,0.0,,url_length=109 (+0.104); query_length=54 (+0.089); host_entropy=3.128 (-0.069),benign
+false_negative,live_phishing,phishing_live_00079.html,hxxps://www[.]roblox[.]ss/games/113290951185459/UPD-8-Anime-Dice?privateServerLinkCode=62811239956635679866447818330701,0.209,0.262,0.0,,host_entropy=2.664 (-0.111); url_length=115 (+0.100); query_length=54 (+0.085),benign
+false_negative,live_phishing,phishing_live_00094.html,hxxps://afshisabkitab[.]com/Auth/css/1/index/index[.]html,0.346,0.342,0.362,R06 R15,null_link_ratio=0.929 (+0.270); external_link_ratio=0.071 (-0.071); free_hosting=0 (-0.070),benign
+false_negative,live_phishing,phishing_live_00115.html,hxxps://oceanicredit[.]lorealparis[.]qzz[.]io/,0.281,0.201,0.6,R03,host_entropy=3.628 (+0.145); free_hosting=0 (-0.116); external_link_ratio=0.393 (-0.097),benign
+false_negative,live_phishing,phishing_live_00125.html,hxxps://alprestamo[.]com/,0.055,0.068,0.0,,external_link_ratio=0.143 (-0.087); free_hosting=0 (-0.068); host_entropy=3.239 (-0.062),benign
+false_negative,live_phishing,phishing_live_00228.html,hxxps://hiremedicals[.]com/contact/login[.]php,0.373,0.466,0.0,,external_link_ratio=1 (+0.151); free_hosting=0 (-0.085); hyphens_in_host=0 (-0.036),benign
+false_negative,live_phishing,phishing_live_00233.html,hxxps://all-inkl[.]com/webhosting/test-account-abgelaufen,0.225,0.282,0.0,,hyphens_in_host=1 (+0.201); host_entropy=3.027 (-0.127); external_link_ratio=0.02 (-0.098),benign
+false_negative,live_phishing,phishing_live_00263.html,hxxps://www[.]chns[.]org/mail[.]ovh/auth[.]eu[.]ovhcloud[.]com[.]MTEwMTkzMTA1MC4xNzc0NTU1ODMz/,0.267,0.334,0.0,,host_entropy=2.846 (-0.208); external_link_ratio=0 (+0.131); free_hosting=0 (-0.081),benign
+false_negative,live_phishing,phishing_live_00315.html,hxxps://2h[.]ae/pPGKr,0.178,0.223,0.0,,host_entropy=2 (-0.147); external_link_ratio=0 (+0.128); free_hosting=0 (-0.071),benign
+false_negative,live_phishing,phishing_live_00343.html,hxxps://1uan[.]casebin[.]at/payouts/,0.157,0.197,0.0,,host_entropy=3.181 (-0.124); external_link_ratio=0 (+0.121); free_hosting=0 (-0.084),benign
+false_positive,login_pages,benign_login_00011.html,hxxps://auth[.]nextcloud[.]com/auth/realms/master/protocol/openid-connect/auth?response_type=code&scope=openid%20profile&cli,0.391,0.489,0.0,,external_link_ratio=0 (+0.108); url_length=381 (+0.102); free_hosting=0 (-0.092),suspicious
+false_positive,login_pages,benign_login_00074.html,hxxps://plausible[.]io/login,0.461,0.42,0.625,R04 R13,title_brand_mismatch=1 (+0.140); external_link_ratio=0 (+0.131); host_entropy=3.096 (-0.100),suspicious
+false_positive,login_pages,benign_login_00110.html,hxxps://byjus[.]com/wp-login[.]php,0.452,0.415,0.6,R03,external_resource_ratio=1 (+0.153); host_entropy=3 (-0.125); external_link_ratio=1 (+0.120),suspicious
+false_positive,login_pages,benign_login_00186.html,hxxps://www[.]wiki-masters[.]com/login,0.451,0.514,0.2,R20,hyphens_in_host=1 (+0.199); external_link_ratio=0 (+0.128); free_hosting=0 (-0.092),suspicious
+false_positive,login_pages,benign_login_00193.html,hxxps://xn--42cah7d0cxcvbbb9x[.]com/wp-login[.]php,0.421,0.398,0.512,R06 R10,hyphens_in_host=2 (+0.162); digits_in_host=5 (+0.130); host_entropy=3.772 (+0.127),suspicious
+false_positive,login_pages,benign_login_00216.html,hxxps://spotify[.]okta[.]com/app/spotifyprod_spotifynet_1/exk6vfwgijPqP7VZg1t7/sso/saml?SAMLRequest=hZLdTsJAEIVfpdl72BawwgZI,0.57,0.515,0.794,R04 R13 R19,title_brand_mismatch=1 (+0.157); url_length=1109 (+0.094); query_length=1025 (+0.083),phishing
+false_positive,login_pages,benign_login_00290.html,hxxps://www[.]artillex-studios[.]com/login,0.53,0.537,0.5,R04,hyphens_in_host=1 (+0.186); host_entropy=3.789 (+0.168); free_hosting=0 (-0.107),phishing
