@@ -1,14 +1,8 @@
-"""End-to-end analysis pipeline: validated page → features → rules → ML → decision.
-
-The output includes every version, threshold, and reason needed to reproduce the
-decision independently.
-"""
 from __future__ import annotations
 
 import time
 
 from .features import FEATURE_VERSION, extract
-from .model import LoadedModel
 from .rules import evaluate
 
 ACTIONS = {
@@ -18,8 +12,7 @@ ACTIONS = {
 }
 
 
-def decide(score: float, config: dict) -> str:
-    """Map a combined [0, 1] risk score to a three-way decision label."""
+def decide(score, config):
     if score >= config["phishing_threshold"]:
         return "phishing"
     if score >= config["suspicious_threshold"]:
@@ -27,12 +20,7 @@ def decide(score: float, config: dict) -> str:
     return "benign"
 
 
-def analyze(html: str, url: str | None, config: dict, model: LoadedModel | None) -> dict:
-    """Run the full analysis pipeline and return an explainable result dict.
-
-    Scoring (hybrid mode):  score = ml_weight × ML_prob + (1 - ml_weight) × rule_score
-    Confidence:             |score - 0.5| × 2  — 0 means on the fence, 1 means certain
-    """
+def analyze(html, url, config, model):
     started = time.perf_counter()
     features = extract(html, url)
     rule_result = evaluate(features, config.get("disabled_rules"))
@@ -44,7 +32,7 @@ def analyze(html: str, url: str | None, config: dict, model: LoadedModel | None)
         mode = "hybrid"
     else:
         score = rule_result["score"]
-        mode = "rules_only"  # safe degradation when no model is available
+        mode = "rules_only"
     score = round(score, 4)
     decision = decide(score, config)
 
@@ -56,8 +44,6 @@ def analyze(html: str, url: str | None, config: dict, model: LoadedModel | None)
     return {
         "decision": decision,
         "score": score,
-        # Confidence: distance from the decision boundary, normalised to [0, 1].
-        # score=0.5 → 0.0 (completely uncertain); score=0 or 1 → 1.0 (certain).
         "confidence": round(abs(score - 0.5) * 2, 4),
         "severity": severity,
         "mode": mode,

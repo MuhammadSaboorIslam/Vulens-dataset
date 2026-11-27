@@ -1,29 +1,9 @@
-"""ML classifier (FR-4).
-
-Two model families are supported; scripts/evaluate.py picks the better one by
-5-fold cross-validation on the training split only:
-
-* LogisticRegression (with StandardScaler) — contribution of feature i:
-    coef_i × scaled_x_i  (log-odds units).
-  Sum of contributions + intercept equals the model's log-odds exactly.
-
-* RandomForest — per-feature contributions via path decomposition (Saabas):
-  walking each tree from root to leaf, the change in P(phishing) at every
-  split is credited to the split feature.  Bias + sum equals the forest's
-  probability exactly.
-
-Integrity: joblib files are pickles and can execute arbitrary code on load,
-so we only load a model whose SHA-256 matches the value recorded in its
-companion metadata file, and both files must live in a folder only the app
-owner can write to.
-"""
 from __future__ import annotations
 
 import hashlib
 import json
 from dataclasses import dataclass
 from datetime import datetime, UTC
-from pathlib import Path
 
 import joblib
 import numpy as np
@@ -34,7 +14,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .features import FEATURE_VERSION, NUMERIC_FEATURES, FeatureResult
+from .features import FEATURE_VERSION, NUMERIC_FEATURES
 
 
 class ModelIntegrityError(Exception):
@@ -47,10 +27,10 @@ class LoadedModel:
     meta: dict
 
     @property
-    def version(self) -> str:
+    def version(self):
         return self.meta["version"]
 
-    def predict(self, features: FeatureResult, top_k: int = 6) -> dict:
+    def predict(self, features, top_k=6):
         order = self.meta["feature_order"]
         x = np.array([[float(features.values[n]) for n in order]])
         prob = float(self.pipeline.predict_proba(x)[0, 1])
@@ -61,12 +41,10 @@ class LoadedModel:
              "direction": "towards phishing" if c > 0 else "towards benign"}
             for name, c, val in ranked[:top_k] if abs(c) > 1e-6
         ]
-        return {"probability": round(prob, 4), "model_version": self.version, "algorithm": self.meta.get("algorithm"),
-                "contribution_unit": unit, "top_features": top}
+        return {"probability": round(prob, 4), "model_version": self.version, "algorithm": self.meta.get("algorithm"), "contribution_unit": unit, "top_features": top}
 
 
-def explain_contributions(pipe, x: np.ndarray) -> tuple[np.ndarray, str]:
-    """Per-feature contributions for one sample (shape (1, n_features))."""
+def explain_contributions(pipe, x):
     clf = pipe.named_steps["clf"]
     if isinstance(clf, LogisticRegression):
         scaler: StandardScaler = pipe.named_steps["scaler"]
@@ -76,7 +54,7 @@ def explain_contributions(pipe, x: np.ndarray) -> tuple[np.ndarray, str]:
     raise TypeError(f"no explainer for {type(clf).__name__}")
 
 
-def _forest_contributions(forest: RandomForestClassifier, x: np.ndarray) -> np.ndarray:
+def _forest_contributions(forest, x):
     pos = list(forest.classes_).index(1)
     total = np.zeros(x.shape[0])
     for est in forest.estimators_:
@@ -92,10 +70,9 @@ def _forest_contributions(forest: RandomForestClassifier, x: np.ndarray) -> np.n
     return total / len(forest.estimators_)
 
 
-def make_pipeline(algorithm: str, seed: int = 42) -> Pipeline:
+def make_pipeline(algorithm, seed=42):
     if algorithm == "random_forest":
-        clf = RandomForestClassifier(n_estimators=300, min_samples_leaf=2, class_weight="balanced",
-                                     random_state=seed, n_jobs=-1)
+        clf = RandomForestClassifier(n_estimators=300, min_samples_leaf=2, class_weight="balanced", random_state=seed, n_jobs=-1)
     else:
         clf = LogisticRegression(max_iter=5000, class_weight="balanced", random_state=seed)
     return Pipeline([("scaler", StandardScaler()), ("clf", clf)])
@@ -107,7 +84,7 @@ ALGORITHM_LABELS = {
 }
 
 
-def _sha256(path: Path) -> str:
+def _sha256(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
@@ -115,11 +92,11 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def meta_path(model_path: Path) -> Path:
+def meta_path(model_path):
     return model_path.with_suffix(".meta.json")
 
 
-def metrics(y_true, y_pred) -> dict:
+def metrics(y_true, y_pred):
     tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
     return {
         "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
@@ -131,13 +108,10 @@ def metrics(y_true, y_pred) -> dict:
     }
 
 
-def train(X: list[list[float]], y: list[int], model_path: Path, dataset_note: str, seed: int = 42) -> dict:
+def train(X, y, model_path, dataset_note, seed=42):
     X_arr, y_arr = np.array(X, dtype=float), np.array(y, dtype=int)
     X_tr, X_te, y_tr, y_te = train_test_split(X_arr, y_arr, test_size=0.25, random_state=seed, stratify=y_arr)
-    pipe = Pipeline([
-        ("scaler", StandardScaler()),
-        ("clf", LogisticRegression(max_iter=2000, class_weight="balanced", random_state=seed)),
-    ])
+    pipe = Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(max_iter=2000, class_weight="balanced", random_state=seed))])
     pipe.fit(X_tr, y_tr)
     test_metrics = metrics(y_te, pipe.predict(X_te))
 
@@ -161,9 +135,7 @@ def train(X: list[list[float]], y: list[int], model_path: Path, dataset_note: st
     return meta
 
 
-def load(model_path: Path, pinned_sha256: str = "") -> LoadedModel | None:
-    """Return the model, or None if no model has been trained yet (rules-only mode).
-    pinned_sha256 (optional, from the environment) must match the file, independent of .meta.json."""
+def load(model_path, pinned_sha256=""):
     mp = meta_path(model_path)
     if not model_path.exists() or not mp.exists():
         return None
@@ -179,5 +151,5 @@ def load(model_path: Path, pinned_sha256: str = "") -> LoadedModel | None:
     pipe = joblib.load(model_path)
     clf = pipe.named_steps.get("clf")
     if hasattr(clf, "n_jobs"):
-        clf.n_jobs = 1  # single-page predictions: thread start-up costs more than it saves
+        clf.n_jobs = 1
     return LoadedModel(pipeline=pipe, meta=meta)
