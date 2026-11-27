@@ -1,21 +1,12 @@
-"""Repository layer: SQLite connection management and schema definition.
-
-Rules for everyone touching this file:
-  * ALWAYS use parameterised queries (? placeholders). Never build SQL with f-strings.
-  * IDs are generated server-side (uuid4) and never taken from the client.
-  * audit_events is append-only: the triggers below block UPDATE and DELETE.
-"""
 from __future__ import annotations
 
-import json
 import sqlite3
 import threading
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, UTC
-from collections.abc import Iterator
 
-from .config import settings
+from . import config
 
 SCHEMA = """
 PRAGMA foreign_keys = ON;
@@ -58,7 +49,6 @@ CREATE TABLE IF NOT EXISTS analyses (
     ml_probability  REAL,                  -- NULL when no model is loaded (rules-only mode)
     model_version   TEXT,
     ruleset_version TEXT NOT NULL,
-    config_version  INTEGER NOT NULL,
     result_json     TEXT NOT NULL,         -- full explainable result (evidence, thresholds, reasons)
     latency_ms      REAL NOT NULL,
     created_by      TEXT NOT NULL REFERENCES users(id),
@@ -71,16 +61,6 @@ CREATE TABLE IF NOT EXISTS feedback (
     verdict     TEXT NOT NULL CHECK (verdict IN ('correct', 'false_positive', 'false_negative')),
     comment     TEXT,
     user_id     TEXT NOT NULL REFERENCES users(id),
-    created_at  TEXT NOT NULL
-);
-
--- Every config change creates a new version row; old versions are kept so any
--- analysis can be reproduced with the exact settings it used.
-CREATE TABLE IF NOT EXISTS config_versions (
-    version     INTEGER PRIMARY KEY AUTOINCREMENT,
-    config_json TEXT NOT NULL,
-    changed_by  TEXT,
-    reason      TEXT,
     created_at  TEXT NOT NULL
 );
 
@@ -110,31 +90,19 @@ CREATE INDEX IF NOT EXISTS idx_analyses_created ON analyses(created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_action ON audit_events(action);
 """
 
-DEFAULT_CONFIG = {
-    # Thresholds are calibrated by scripts/evaluate.py via cross-validation;
-    # these hand-set defaults are only used before the first model is trained.
-    "phishing_threshold": 0.70,    # final score >= this -> phishing
-    "suspicious_threshold": 0.40,  # final score >= this -> suspicious
-    "ml_weight": 0.60,             # final = ml_weight * ml + (1 - ml_weight) * rules
-    "disabled_rules": [],          # rule ids an admin has switched off
-}
-
-
-def now_iso() -> str:
+def now_iso():
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def new_id() -> str:
+def new_id():
     return str(uuid.uuid4())
 
 
-def connect() -> sqlite3.Connection:
-    settings.db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(settings.db_path, timeout=30, isolation_level=None)  # explicit transactions
+def connect():
+    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(config.DB_PATH, timeout=30, isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    # WAL mode: readers never block writers and writers never block readers,
-    # which is essential for the read_conn / get_conn split (see below).
     conn.execute("PRAGMA journal_mode = WAL")
     return conn
 
@@ -143,11 +111,8 @@ _WRITE_LOCK = threading.Lock()
 
 
 @contextmanager
-def get_conn() -> Iterator[sqlite3.Connection]:
-    """One request = one IMMEDIATE transaction. Taking the write lock up front serialises writers,
-    so the audit chain's "read last hash -> insert" can never interleave between requests
-    (found by the independent review: 80 concurrent requests produced a false tamper alarm)."""
-    with _WRITE_LOCK:  # FIFO-ish queue inside the process; SQLite's busy-retry backs off and starves writers
+def get_conn():
+    with _WRITE_LOCK:
         conn = connect()
         try:
             conn.execute("BEGIN IMMEDIATE")
@@ -161,10 +126,7 @@ def get_conn() -> Iterator[sqlite3.Connection]:
 
 
 @contextmanager
-def read_conn() -> Iterator[sqlite3.Connection]:
-    """Read-only work: a deferred transaction (consistent snapshot under WAL) that never takes the
-    write lock, so page views don't queue behind uploads. Anything that writes - including an
-    audit event - must use get_conn() instead. (Load test, Nov 2026: p95 1.2 s -> see docs/qa-report.md.)"""
+def read_conn():
     conn = connect()
     try:
         conn.execute("BEGIN")
@@ -174,8 +136,8 @@ def read_conn() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def init_db() -> None:
-    settings.sample_dir.mkdir(parents=True, exist_ok=True)
+def init_db():
+    config.SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
     conn = connect()
     try:
         conn.executescript(SCHEMA)
@@ -183,33 +145,5 @@ def init_db() -> None:
         conn.close()
     with get_conn() as conn:
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(samples)")}
-        if "purged_at" not in cols:  # migrate databases created before the retention feature
+        if "purged_at" not in cols:
             conn.execute("ALTER TABLE samples ADD COLUMN purged_at TEXT")
-        row = conn.execute("SELECT COUNT(*) AS n FROM config_versions").fetchone()
-        if row["n"] == 0:
-            cfg, reason = _initial_config()
-            conn.execute(
-                "INSERT INTO config_versions (config_json, changed_by, reason, created_at) VALUES (?, ?, ?, ?)",
-                (json.dumps(cfg), None, reason, now_iso()),
-            )
-
-
-def _initial_config() -> tuple[dict, str]:
-    """Use the thresholds calibrated by scripts/evaluate.py (stored in the model metadata) when a
-    trained model is present; otherwise fall back to the hand-set defaults."""
-    meta_file = settings.model_path.with_suffix(".meta.json")
-    try:
-        meta = json.loads(meta_file.read_text(encoding="utf-8"))
-        rec = meta.get("recommended_config")
-        if rec and {"phishing_threshold", "suspicious_threshold", "ml_weight"} <= set(rec):
-            return {**DEFAULT_CONFIG, **rec}, f"calibrated for model {meta.get('version')} (cross-validation)"
-    except (OSError, ValueError):
-        pass
-    return dict(DEFAULT_CONFIG), "initial defaults"
-
-
-def current_config(conn: sqlite3.Connection) -> tuple[int, dict]:
-    row = conn.execute(
-        "SELECT version, config_json FROM config_versions ORDER BY version DESC LIMIT 1"
-    ).fetchone()
-    return row["version"], json.loads(row["config_json"])

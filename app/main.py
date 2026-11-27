@@ -1,22 +1,17 @@
-"""Vulens — API entry point.
-
-Run locally:
-    uvicorn app.main:app --reload
-Then open http://127.0.0.1:8000 (API docs at /api/docs).
-"""
 from __future__ import annotations
 
 import logging
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import services
-from .config import BASE_DIR, settings
+from . import audit, config, services
+from .config import BASE_DIR
 from .db import init_db, read_conn
-from .errors import install_handlers
 from .routers import admin, analyses, auth, dashboard, samples
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -25,25 +20,34 @@ FRONTEND = BASE_DIR / "frontend"
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
-    init_db()                          # idempotent: safe after a crash/restart (also migrates old DBs)
-    if settings.retention_days > 0:
-        from . import audit
+async def lifespan(_):
+    init_db()
+    if config.RETENTION_DAYS > 0:
         from .db import get_conn
         with get_conn() as conn:
-            n = services.purge_raw_pages(conn, settings.retention_days)
+            n = services.purge_raw_pages(conn, config.RETENTION_DAYS)
             if n:
-                audit.record(conn, action="sample.purge", actor="system", role="system",
-                             details={"older_than_days": settings.retention_days, "purged": n})
-    status = services.load_model()     # falls back to rules-only if missing or tampered
+                audit.record(conn, action="sample.purge", actor="system", role="system", details={"older_than_days": config.RETENTION_DAYS, "purged": n})
+    status = services.load_model()
     logging.getLogger("vulens").info("startup complete, model status=%s", status)
     yield
 
 
-app = FastAPI(title="Vulens", version="1.1.0", lifespan=lifespan, redoc_url=None,
-              docs_url="/api/docs" if settings.api_docs else None,
-              openapi_url="/api/openapi.json" if settings.api_docs else None)
-install_handlers(app)
+app = FastAPI(title="Vulens", version="1.1.0", lifespan=lifespan, redoc_url=None, docs_url="/api/docs" if config.API_DOCS else None, openapi_url="/api/openapi.json" if config.API_DOCS else None)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request: Request, exc: RequestValidationError):
+    fields = sorted({".".join(str(p) for p in e.get("loc", []) if p != "body") for e in exc.errors()})
+    return JSONResponse({"detail": "The request contains invalid input.", "fields": fields}, status_code=422)
+
+
+@app.exception_handler(Exception)
+async def crash(request: Request, exc: Exception):
+    ref = uuid.uuid4().hex[:12]
+    logging.getLogger("vulens").exception("Unhandled error ref=%s", ref)
+    audit.record_separately(action="system.error", outcome="failure", target=f"{request.method} {request.url.path}", ip=request.client.host if request.client else None, details={"ref": ref, "type": type(exc).__name__})
+    return JSONResponse({"detail": "Something went wrong. The error has been logged.", "ref": ref}, status_code=500)
 
 
 @app.middleware("http")
@@ -55,10 +59,9 @@ async def security_headers(request: Request, call_next):
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
     response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
-    if settings.cookie_secure:  # only meaningful (and only safe to send) behind HTTPS
+    if config.COOKIE_SECURE:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     if not request.url.path.startswith("/api/docs"):
-        # No inline scripts and nothing loaded from other origins.
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
             "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"

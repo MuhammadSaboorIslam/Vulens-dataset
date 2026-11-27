@@ -1,32 +1,23 @@
-"""Server-side sessions.
-
-The browser gets a random token in an HttpOnly, SameSite=Strict cookie. The DB stores
-only sha256(token), so a leaked DB file can't be used to hijack sessions. Each session
-also has its own CSRF token that the frontend must echo in the X-CSRF-Token header.
-"""
 from __future__ import annotations
 
 import hashlib
 import secrets
-import sqlite3
 from datetime import datetime, timedelta, UTC
 
-from ..config import settings
+from .. import config
 from ..db import now_iso
 
 COOKIE_NAME = "vulens_session"
 
 
-def _hash(token: str) -> str:
-    """Hash a raw session token with SHA-256 before storing or querying."""
+def _hash(token):
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def create_session(conn: sqlite3.Connection, user_id: str) -> tuple[str, str]:
-    """Create a new server-side session and return (raw_token, csrf_token)."""
+def create_session(conn, user_id):
     token = secrets.token_urlsafe(32)
     csrf = secrets.token_urlsafe(32)
-    expires = datetime.now(UTC) + timedelta(minutes=settings.session_ttl_minutes)
+    expires = datetime.now(UTC) + timedelta(minutes=config.SESSION_TTL_MINUTES)
     conn.execute(
         "INSERT INTO sessions (token_hash, user_id, csrf_token, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
         (_hash(token), user_id, csrf, now_iso(), expires.isoformat(timespec="seconds")),
@@ -34,9 +25,7 @@ def create_session(conn: sqlite3.Connection, user_id: str) -> tuple[str, str]:
     return token, csrf
 
 
-def load_session(conn: sqlite3.Connection, token: str | None, purge: bool = True) -> sqlite3.Row | None:
-    """Return the session row, or None. Expired rows are deleted only when purge=True (write
-    transactions); read-only callers just ignore them and purge_expired() cleans up at login."""
+def load_session(conn, token, purge=True):
     if not token or len(token) > 128:
         return None
     row = conn.execute(
@@ -53,18 +42,18 @@ def load_session(conn: sqlite3.Connection, token: str | None, purge: bool = True
     return row
 
 
-def delete_session(conn: sqlite3.Connection, token: str | None) -> None:
+def delete_session(conn, token):
     if token:
         conn.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash(token),))
 
 
-def delete_user_sessions(conn: sqlite3.Connection, user_id: str) -> None:
+def delete_user_sessions(conn, user_id):
     conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
 
 
-def purge_expired(conn: sqlite3.Connection) -> None:
+def purge_expired(conn):
     conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now_iso(),))
 
 
-def csrf_matches(expected: str, supplied: str | None) -> bool:
+def csrf_matches(expected, supplied):
     return bool(supplied) and secrets.compare_digest(expected, supplied)
