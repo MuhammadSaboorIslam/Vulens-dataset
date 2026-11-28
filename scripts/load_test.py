@@ -1,11 +1,3 @@
-"""Load / concurrency test against a running server (not part of pytest; run manually).
-
-    VULENS_ANALYZE_RATE=100000 VULENS_LOGIN_RATE=1000 uvicorn app.main:app --port 8000
-    python scripts/load_test.py --base http://127.0.0.1:8000 --user analyst --password ... --admin-password ...
-
-Simulates N concurrent analysts (upload+analyze, history, detail, export) for D seconds, then verifies
-the audit chain as admin. Prints throughput, latency percentiles and error counts.
-"""
 from __future__ import annotations
 
 import argparse
@@ -22,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = list((ROOT / "fixtures" / "tests").glob("*.html"))
 
 
-def session(base: str, user: str, pw: str) -> tuple[httpx.Client, dict]:
+def session(base, user, pw):
     c = httpx.Client(base_url=base, timeout=30)
     r = c.post("/api/auth/login", json={"username": user, "password": pw})
     r.raise_for_status()
@@ -38,10 +30,8 @@ def worker(base, user, pw, until, lat, codes, lock, seed):
         t0 = time.perf_counter()
         if op == "analyze":
             page = rnd.choice(PAGES)
-            # unique bytes so every upload is a real new analysis, not only a duplicate hit
             body = page.read_bytes() + f"<!-- {seed}-{time.time_ns()} -->".encode()
-            r = c.post("/api/samples", headers=h, files={"file": (page.name, body, "text/html")},
-                       data={"source_url": "https://load.example.com/login"})
+            r = c.post("/api/samples", headers=h, files={"file": (page.name, body, "text/html")}, data={"source_url": "https://load.example.com/login"})
             if r.status_code == 200:
                 ids.append(r.json()["analysis"]["id"])
         elif op == "list":
@@ -58,7 +48,7 @@ def worker(base, user, pw, until, lat, codes, lock, seed):
             codes[(op, r.status_code)] += 1
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://127.0.0.1:8000")
     ap.add_argument("--user", default="analyst")
@@ -71,8 +61,7 @@ def main() -> None:
     codes: Counter = Counter()
     lock = threading.Lock()
     until = time.time() + a.seconds
-    ts = [threading.Thread(target=worker, args=(a.base, a.user, a.password, until, lat, codes, lock, i))
-          for i in range(a.workers)]
+    ts = [threading.Thread(target=worker, args=(a.base, a.user, a.password, until, lat, codes, lock, i)) for i in range(a.workers)]
     t0 = time.time()
     [t.start() for t in ts]
     [t.join() for t in ts]

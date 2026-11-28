@@ -1,8 +1,3 @@
-"""Train the ML classifier from a labeled folder (pages + labels.csv).
-
-Usage:  python scripts/train_model.py --data fixtures/synthetic
-Writes models/model.joblib and models/model.meta.json (with test metrics + sha256).
-"""
 from __future__ import annotations
 
 import argparse
@@ -13,12 +8,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.config import settings  # noqa: E402
+from app import config  # noqa: E402
 from engine.features import extract  # noqa: E402
 from engine.model import train  # noqa: E402
 
 
-def load_labeled(folder: Path) -> tuple[list[list[float]], list[int]]:
+def load_labeled(folder):
     X, y = [], []
     with (folder / "labels.csv").open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
@@ -28,10 +23,10 @@ def load_labeled(folder: Path) -> tuple[list[list[float]], list[int]]:
     return X, y
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="fixtures/synthetic")
-    ap.add_argument("--out", default=str(settings.model_path))
+    ap.add_argument("--out", default=str(config.MODEL_PATH))
     args = ap.parse_args()
     X, y = load_labeled(Path(args.data))
     meta = train(X, y, Path(args.out), dataset_note=f"{args.data} ({len(y)} pages)")

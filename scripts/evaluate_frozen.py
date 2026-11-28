@@ -1,10 +1,3 @@
-"""Score a dataset with the SHIPPED model and its calibrated config — no training, no tuning.
-
-This is the final, untouched holdout evaluation: the model, rules, features and thresholds are frozen
-before these pages are ever looked at. Usage:
-    python scripts/evaluate_frozen.py --data phreshphish_holdout --name "PhreshPhish fresh holdout"
-Writes reports/holdout.json, reports/holdout.md and reports/holdout_errors.csv.
-"""
 from __future__ import annotations
 
 import argparse
@@ -22,13 +15,13 @@ sys.path.insert(0, str(ROOT))
 import numpy as np  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
-from app.config import settings  # noqa: E402
+from app import config  # noqa: E402
 from engine import model as model_mod  # noqa: E402
 from engine.pipeline import analyze  # noqa: E402
 from scripts.evaluate import defang  # noqa: E402
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--name", default=None)
@@ -37,8 +30,8 @@ def main() -> None:
     data, out = Path(args.data), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    meta = json.loads(model_mod.meta_path(settings.model_path).read_text(encoding="utf-8"))
-    model = model_mod.load(settings.model_path)
+    meta = json.loads(model_mod.meta_path(config.MODEL_PATH).read_text(encoding="utf-8"))
+    model = model_mod.load(config.MODEL_PATH)
     cfg = meta["recommended_config"]
     rows = list(csv.DictReader((data / "labels.csv").open(encoding="utf-8")))
     y, score, lat, errors, rule_hits = [], [], [], [], {}
@@ -63,10 +56,7 @@ def main() -> None:
             print(f"  {i}/{len(rows)}", flush=True)
 
     y, score = np.array(y), np.array(score)
-    res = {
-        "served@suspicious": model_mod.metrics(y, (score >= cfg["suspicious_threshold"]).astype(int)),
-        "served@phishing": model_mod.metrics(y, (score >= cfg["phishing_threshold"]).astype(int)),
-    }
+    res = {"served@suspicious": model_mod.metrics(y, (score >= cfg["suspicious_threshold"]).astype(int)), "served@phishing": model_mod.metrics(y, (score >= cfg["phishing_threshold"]).astype(int))}
     for m in res.values():
         m["roc_auc"] = round(float(roc_auc_score(y, score)), 4)
     report = {
@@ -92,8 +82,7 @@ def main() -> None:
           "| Band | Precision | Recall | F1 | FPR | ROC-AUC | TP | FP | FN | TN |", "|---|---|---|---|---|---|---|---|---|---|"]
     for k, m in res.items():
         c = m["confusion_matrix"]
-        md.append(f"| {k} | {m['precision']:.3f} | {m['recall']:.3f} | {m['f1']:.3f} | {m['false_positive_rate']:.3f} | "
-                  f"{m['roc_auc']:.3f} | {c['tp']} | {c['fp']} | {c['fn']} | {c['tn']} |")
+        md.append(f"| {k} | {m['precision']:.3f} | {m['recall']:.3f} | {m['f1']:.3f} | {m['false_positive_rate']:.3f} | " f"{m['roc_auc']:.3f} | {c['tp']} | {c['fp']} | {c['fn']} | {c['tn']} |")
     md += ["", f"Latency: mean {report['latency_ms']['mean']} ms, p95 {report['latency_ms']['p95']} ms. "
            f"Errors: {report['errors']['false_positives']} FP, {report['errors']['false_negatives']} FN (holdout_errors.csv)."]
     (out / "holdout.md").write_text("\n".join(md) + "\n", encoding="utf-8")

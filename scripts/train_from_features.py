@@ -1,11 +1,3 @@
-"""Rebuild the served model from reports/features.csv (no raw pages needed).
-
-scripts/evaluate.py writes the feature matrix with the exact train/test split it used. This script
-retrains the same algorithm with the same seed on the train rows, so the result is the identical
-model; it then checks that its test-set probabilities match reports/test_predictions.csv.
-
-Usage:  python scripts/train_from_features.py --reports reports
-"""
 from __future__ import annotations
 
 import argparse
@@ -21,15 +13,15 @@ sys.path.insert(0, str(ROOT))
 import joblib  # noqa: E402
 import numpy as np  # noqa: E402
 
-from app.config import settings  # noqa: E402
+from app import config  # noqa: E402
 from engine import model as model_mod  # noqa: E402
 from engine.features import FEATURE_VERSION, NUMERIC_FEATURES  # noqa: E402
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reports", default=str(ROOT / "reports"))
-    ap.add_argument("--out", default=str(settings.model_path))
+    ap.add_argument("--out", default=str(config.MODEL_PATH))
     args = ap.parse_args()
     rep = Path(args.reports)
     ev = json.loads((rep / "evaluation.json").read_text(encoding="utf-8"))
@@ -38,11 +30,9 @@ def main() -> None:
     if header != NUMERIC_FEATURES:
         sys.exit("features.csv was produced by a different feature version; re-run scripts/evaluate.py")
     USED = ev.get("feature_order", NUMERIC_FEATURES)
-    # Reproduce evaluate.py's split *including its row order* (random forests depend on it).
     from sklearn.model_selection import train_test_split
     yall = np.array([int(r["y"]) for r in rows])
-    tr, te = train_test_split(np.arange(len(rows)), test_size=ev["dataset"]["test_size"],
-                              random_state=ev["dataset"]["seed"], stratify=yall)
+    tr, te = train_test_split(np.arange(len(rows)), test_size=ev["dataset"]["test_size"], random_state=ev["dataset"]["seed"], stratify=yall)
     if {int(i) for i in te} != {i for i, r in enumerate(rows) if r["split"] == "test"}:
         sys.exit("could not reproduce the train/test split recorded in features.csv")
     train = [rows[i] for i in tr]
@@ -53,7 +43,6 @@ def main() -> None:
     seed = ev["dataset"]["seed"]
     pipe = model_mod.make_pipeline(algo, seed).fit(X, y)
 
-    # Verify against the predictions recorded by evaluate.py
     recorded = {r["file"]: float(r["p_served"]) for r in csv.DictReader((rep / "test_predictions.csv").open(encoding="utf-8"))}
     Xt = np.array([[float(r[n]) for n in USED] for r in test])
     mine = pipe.predict_proba(Xt)[:, 1]

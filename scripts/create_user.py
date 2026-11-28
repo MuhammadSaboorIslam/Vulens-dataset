@@ -1,9 +1,3 @@
-"""Create a user from the command line (used to bootstrap the first admin).
-
-Usage:
-  python scripts/create_user.py admin --role admin          (prompts for a password)
-  python scripts/create_user.py --demo                      (creates admin/analyst/viewer with random passwords)
-"""
 from __future__ import annotations
 
 import argparse
@@ -19,18 +13,17 @@ from app.db import get_conn, init_db, new_id, now_iso  # noqa: E402
 from app.security.passwords import hash_password, password_problems  # noqa: E402
 
 
-def create(username: str, password: str, role: str) -> bool:
+def create(username, password, role):
     with get_conn() as conn:
         if conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
             print(f"user '{username}' already exists, skipping")
             return False
-        conn.execute("INSERT INTO users (id, username, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)",
-                     (new_id(), username, hash_password(password), role, now_iso()))
+        conn.execute("INSERT INTO users (id, username, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)", (new_id(), username, hash_password(password), role, now_iso()))
         audit.record(conn, action="user.create", actor="cli", role="system", target=username, details={"role": role})
     return True
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("username", nargs="?")
     ap.add_argument("--role", choices=["admin", "analyst", "viewer"], default="analyst")

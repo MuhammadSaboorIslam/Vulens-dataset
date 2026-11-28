@@ -1,24 +1,3 @@
-"""Evaluate Vulens on a labeled dataset (T1–T5) and train the served model.
-
-Usage:
-    python scripts/evaluate.py --data phreshphish_sample            # evaluate + save model
-    python scripts/evaluate.py --data fixtures/synthetic --no-save
-
-What it does
-  1. Extracts features for every page (timed), stratified train/test split (default 70/30).
-  2. Trains the served model (LogisticRegression) and a RandomForest for comparison.
-  3. Scores the held-out test set four ways: rules only, LR only, RF only, and the
-     production hybrid (default config). Reports precision, recall, F1, accuracy, FPR,
-     confusion matrix and ROC-AUC (T1–T3).
-  4. False-positive / false-negative analysis for the hybrid: every error with the rules
-     that fired and the top model contributions (T4) -> reports/errors.csv.
-  5. Rule coverage: how often each rule fires on phishing vs benign pages and its precision.
-  6. Decision latency (full pipeline per page: parse + features + rules + model).
-  7. Writes reports/evaluation.json, reports/evaluation.md and PNG charts.
-
-The model saved to models/ is the exact LR model evaluated here (trained on the train split),
-so the numbers in the report describe the model the app serves.
-"""
 from __future__ import annotations
 
 import argparse
@@ -38,15 +17,16 @@ import numpy as np  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 from sklearn.model_selection import train_test_split  # noqa: E402
 
-from app.config import settings  # noqa: E402
-from app.db import DEFAULT_CONFIG  # noqa: E402
+from app import config  # noqa: E402
 from engine import model as model_mod  # noqa: E402
 from engine.features import FEATURE_VERSION, NUMERIC_FEATURES, SIZE_FEATURES, extract  # noqa: E402
 from engine.pipeline import decide  # noqa: E402
 from engine.rules import RULES, RULESET_VERSION, evaluate as eval_rules  # noqa: E402
 
+DEFAULT_CONFIG = {"phishing_threshold": 0.70, "suspicious_threshold": 0.40, "ml_weight": 0.60, "disabled_rules": []}
 
-def load(folder: Path, limit: int | None):
+
+def load(folder, limit):
     rows = list(csv.DictReader((folder / "labels.csv").open(encoding="utf-8")))
     if limit:
         rows = rows[:limit]
@@ -62,31 +42,29 @@ def load(folder: Path, limit: int | None):
         try:
             fr = extract(html, row.get("source_url") or None)
             rr = eval_rules(fr)
-        except Exception as exc:  # a crash here is a robustness bug worth reporting
+        except Exception as exc:
             print(f"  extraction failed for {path.name}: {type(exc).__name__}: {exc}")
             skipped += 1
             continue
         times.append((time.perf_counter() - t0) * 1000)
-        items.append({"file": path.name, "url": row.get("source_url") or "", "y": int(row["label"] == "phishing"),
-                      "fr": fr, "rules": rr, "size": len(html)})
+        items.append({"file": path.name, "url": row.get("source_url") or "", "y": int(row["label"] == "phishing"), "fr": fr, "rules": rr, "size": len(html)})
         if i % 250 == 0:
             print(f"  features: {i}/{len(rows)}", flush=True)
     return items, times, skipped
 
 
-def defang(url: str) -> str:
-    """Make real phishing URLs non-clickable in reports (hxxp://example[.]com)."""
+def defang(url):
     return url.replace("http", "hxxp", 1).replace(".", "[.]")
 
 
-def metrics(y, pred, score=None) -> dict:
+def metrics(y, pred, score=None):
     m = model_mod.metrics(y, pred)
     if score is not None and len(set(y)) == 2:
         m["roc_auc"] = round(float(roc_auc_score(y, score)), 4)
     return m
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--test-size", type=float, default=0.3)
@@ -95,8 +73,7 @@ def main() -> None:
     ap.add_argument("--out", default=str(ROOT / "reports"))
     ap.add_argument("--no-save", action="store_true", help="don't overwrite models/model.joblib")
     ap.add_argument("--name", default=None, help="dataset name for the report")
-    ap.add_argument("--drop-size-features", action="store_true",
-                    help="train the model without pure page-size features (avoids the 'small page = phishing' shortcut)")
+    ap.add_argument("--drop-size-features", action="store_true", help="train the model without pure page-size features (avoids the 'small page = phishing' shortcut)")
     ap.add_argument("--max-fpr", type=float, default=0.02, help="target false-positive rate for the phishing threshold")
     args = ap.parse_args()
 
@@ -112,7 +89,6 @@ def main() -> None:
     idx = np.arange(len(items))
     tr, te = train_test_split(idx, test_size=args.test_size, random_state=args.seed, stratify=y)
 
-    # ---- model selection + calibration on the TRAIN split only (5-fold CV) ----
     from sklearn.model_selection import StratifiedKFold
     from sklearn.metrics import f1_score
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=args.seed)
@@ -125,30 +101,24 @@ def main() -> None:
             m = model_mod.make_pipeline(algo, args.seed).fit(X[tr][a], y[tr][a])
             probs[b] = m.predict_proba(X[tr][b])[:, 1]
         oof[algo] = probs
-        cv[algo] = {"oof_f1@0.5": round(float(f1_score(y[tr], probs >= 0.5)), 4),
-                    "oof_roc_auc": round(float(roc_auc_score(y[tr], probs)), 4)}
+        cv[algo] = {"oof_f1@0.5": round(float(f1_score(y[tr], probs >= 0.5)), 4), "oof_roc_auc": round(float(roc_auc_score(y[tr], probs)), 4)}
     served_algo = max(cv, key=lambda k: (cv[k]["oof_f1@0.5"], cv[k]["oof_roc_auc"]))
     print("cross-validation:", cv, "-> serving", served_algo)
 
-    # Grid-search the hybrid weight and thresholds on out-of-fold predictions (never on test).
     rtr = rules_all[tr]
     best = None
     for w in (0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
         hy = w * oof[served_algo] + (1 - w) * rtr
         for ts in np.arange(0.20, 0.81, 0.02):
             f1 = f1_score(y[tr], hy >= ts)
-            # ties: prefer the threshold closest to 0.5 and the larger ML weight (more stable)
             if best is None or f1 > best[0] + 1e-9 or (abs(f1 - best[0]) <= 1e-9 and abs(ts - 0.5) < abs(best[2] - 0.5)):
                 best = (f1, w, round(float(ts), 2), hy)
     _, w_best, ts_best, hy_best = best
     neg = hy_best[y[tr] == 0]
-    tp_best = next((round(float(t), 2) for t in np.arange(ts_best, 0.99, 0.01)
-                    if (neg >= t).mean() <= args.max_fpr), 0.95)
-    recommended = {"phishing_threshold": max(tp_best, round(ts_best + 0.05, 2)), "suspicious_threshold": ts_best,
-                   "ml_weight": w_best, "disabled_rules": []}
+    tp_best = next((round(float(t), 2) for t in np.arange(ts_best, 0.99, 0.01) if (neg >= t).mean() <= args.max_fpr), 0.95)
+    recommended = {"phishing_threshold": max(tp_best, round(ts_best + 0.05, 2)), "suspicious_threshold": ts_best, "ml_weight": w_best, "disabled_rules": []}
     print("recommended config (from CV):", recommended)
 
-    # ---- final models on the full train split, scored once on the held-out test split ----
     lr = model_mod.make_pipeline("logistic_regression", args.seed).fit(X[tr], y[tr])
     rf = model_mod.make_pipeline("random_forest", args.seed).fit(X[tr], y[tr])
     served = lr if served_algo == "logistic_regression" else rf
@@ -174,11 +144,10 @@ def main() -> None:
         "served@phishing": metrics(yt, flag(hybrid, recommended["phishing_threshold"]), hybrid),
     }
     recommended["phishing_threshold"]
-    lr = served  # the model used for explanations / error analysis below is the served one
+    lr = served
 
-    # ---- full-pipeline latency on test pages ------------------------------
     if hasattr(served.named_steps["clf"], "n_jobs"):
-        served.named_steps["clf"].n_jobs = 1  # measure latency the way the app serves it
+        served.named_steps["clf"].n_jobs = 1
     loaded = model_mod.LoadedModel(pipeline=served, meta={"version": "eval", "feature_order": USED})
     from engine.pipeline import analyze
     lat = []
@@ -191,7 +160,6 @@ def main() -> None:
                "median_ms": round(statistics.median(lat), 2),
                "p95_ms": round(float(np.percentile(lat, 95)), 2), "max_ms": round(max(lat), 2)}
 
-    # ---- rule coverage (whole dataset) ----------------------------------------
     coverage = []
     n_ph, n_bn = int(y.sum()), int(len(y) - y.sum())
     for rule in RULES:
@@ -202,10 +170,9 @@ def main() -> None:
                          "fires_on_benign_pct": round(100 * on_bn / max(n_bn, 1), 1),
                          "precision": round(on_ph / (on_ph + on_bn), 3) if on_ph + on_bn else None})
 
-    # ---- error analysis for the served hybrid (T4) --------------------------
     contrib_model = model_mod.LoadedModel(pipeline=served, meta={"version": "eval", "feature_order": USED})
     errors = []
-    pred_h = flag(hybrid, ts_best)  # errors = anything the served config does not flag / wrongly flags
+    pred_h = flag(hybrid, ts_best)
     for k, i in enumerate(te):
         if pred_h[k] != yt[k]:
             ml = contrib_model.predict(items[i]["fr"], top_k=3)
@@ -229,13 +196,11 @@ def main() -> None:
             for rid in e["rules_fired"].split():
                 fp_rules[rid] = fp_rules.get(rid, 0) + 1
 
-    # ---- top global features (LR coefficients, RF importances) --------------
     lr_model = model_mod.make_pipeline("logistic_regression", args.seed).fit(X[tr], y[tr])
     coefs = lr_model.named_steps["clf"].coef_[0]
     top_lr = sorted(zip(USED, coefs, strict=False), key=lambda t: abs(t[1]), reverse=True)[:12]
     top_rf = sorted(zip(USED, rf.named_steps['clf'].feature_importances_, strict=False), key=lambda t: t[1], reverse=True)[:12]
 
-    # ---- hand-written fixtures through the served configuration (generalisation check) ----
     fixtures = []
     fx = ROOT / "fixtures" / "tests"
     for row in csv.DictReader((fx / "labels.csv").open(encoding="utf-8")):
@@ -270,9 +235,8 @@ def main() -> None:
         "top_features_rf": [{"feature": n, "importance": round(float(v), 4)} for n, v in top_rf],
     }
 
-    # ---- save the evaluated model as the served model -------------------------
     if not args.no_save:
-        mp = settings.model_path
+        mp = config.MODEL_PATH
         mp.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump(served, mp)
         meta = {
@@ -290,31 +254,25 @@ def main() -> None:
         report["saved_model"] = meta["version"]
         print(f"saved model {meta['version']} -> {mp}")
 
-    # Feature matrix (no URLs, no page content): lets anyone retrain the exact served model
-    # without the raw dataset -> scripts/train_from_features.py
     test_set = {int(i) for i in te}
     with (out / "features.csv").open("w", newline="", encoding="utf-8") as f:
         wri = csv.writer(f)
         wri.writerow(["file", "split", "y", "rule_score"] + NUMERIC_FEATURES)
         for i, it in enumerate(items):
-            wri.writerow([it["file"], "test" if i in test_set else "train", it["y"], round(it["rules"]["score"], 5)]
-                         + [round(v, 6) for v in it["fr"].vector()])
+            wri.writerow([it["file"], "test" if i in test_set else "train", it["y"], round(it["rules"]["score"], 5)] + [round(v, 6) for v in it["fr"].vector()])
     with (out / "test_predictions.csv").open("w", newline="", encoding="utf-8") as f:
         wri = csv.writer(f)
         wri.writerow(["file", "y", "p_lr", "p_rf", "p_served", "rule_score", "hybrid"])
         for k, i in enumerate(te):
-            wri.writerow([items[i]["file"], int(yt[k]), round(float(p_lr[k]), 5), round(float(p_rf[k]), 5),
-                          round(float(p_served[k]), 5),
-                          round(float(rule_scores[k]), 5), round(float(hybrid[k]), 5)])
+            wri.writerow([items[i]["file"], int(yt[k]), round(float(p_lr[k]), 5), round(float(p_rf[k]), 5), round(float(p_served[k]), 5), round(float(rule_scores[k]), 5), round(float(hybrid[k]), 5)])
     (out / "evaluation.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     charts(out, yt, p_lr, p_rf, rule_scores, hybrid, pred_h, coverage, top_lr)
     (out / "evaluation.md").write_text(markdown(report), encoding="utf-8")
-    print(json.dumps({k: {m: v[m] for m in ("precision", "recall", "f1", "false_positive_rate", "roc_auc")}
-                      for k, v in results.items()}, indent=2))
+    print(json.dumps({k: {m: v[m] for m in ("precision", "recall", "f1", "false_positive_rate", "roc_auc")} for k, v in results.items()}, indent=2))
     print("latency:", latency)
 
 
-def charts(out: Path, yt, p_lr, p_rf, rules, hybrid, pred_h, coverage, top_lr) -> None:
+def charts(out, yt, p_lr, p_rf, rules, hybrid, pred_h, coverage, top_lr):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -374,7 +332,7 @@ def charts(out: Path, yt, p_lr, p_rf, rules, hybrid, pred_h, coverage, top_lr) -
     plt.close(fig)
 
 
-def markdown(r: dict) -> str:
+def markdown(r):
     d = r["dataset"]
     lines = [f"# Evaluation report — {d['name']}", "",
              f"Generated {r['generated_at']} · features `{r['versions']['features']}` · rules `{r['versions']['rules']}`"
@@ -409,8 +367,7 @@ def markdown(r: dict) -> str:
               "## Rule coverage (whole dataset)", "",
               "| Rule | Weight | Fires on phishing | Fires on benign | Precision |", "|---|---|---|---|---|"]
     for c in r["rule_coverage"]:
-        lines.append(f"| {c['id']} {c['name']} | {c['weight']} | {c['fires_on_phishing_pct']}% | {c['fires_on_benign_pct']}% | "
-                     f"{c['precision'] if c['precision'] is not None else '—'} |")
+        lines.append(f"| {c['id']} {c['name']} | {c['weight']} | {c['fires_on_phishing_pct']}% | {c['fires_on_benign_pct']}% | " f"{c['precision'] if c['precision'] is not None else '—'} |")
     lines += ["", "![Rule coverage](rule_coverage.png)", "",
               "## Decision latency", "",
               f"Full pipeline (parse → features → rules → model → decision) on {lat['pages_timed']} test pages: "
