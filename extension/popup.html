@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Vulens</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Vulens</h1>
+
+  <form id="login" hidden>
+    <label>Server <input id="server" type="url" required></label>
+    <label>Username <input id="username" autocomplete="username" required></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+
+  <section id="main" hidden>
+    <p class="muted"><span id="who"></span> · <a href="#" id="logout">Sign out</a></p>
+    <p id="page-url" class="url"></p>
+    <button id="check">Check this page</button>
+  </section>
+
+  <p id="status" role="status"></p>
+
+  <section id="result" hidden>
+    <div id="verdict" class="verdict"></div>
+    <p id="score"></p>
+    <p id="action"></p>
+    <ul id="rules"></ul>
+    <a id="report" target="_blank" rel="noopener">Open full result</a>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+body { width: 320px; margin: 0; padding: 12px; font: 13px/1.4 system-ui, sans-serif; color: #1f2937; }
+h1 { font-size: 15px; margin: 0 0 10px; }
+label { display: block; margin-bottom: 8px; font-weight: 600; }
+input { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; font: inherit; }
+button { width: 100%; padding: 8px; border: 0; border-radius: 4px; background: #1d4ed8; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+.muted { color: #64748b; margin: 0 0 6px; }
+.url { margin: 0 0 8px; word-break: break-all; font-family: ui-monospace, monospace; font-size: 12px; }
+#status { margin: 8px 0 0; color: #b91c1c; }
+#status:empty { display: none; }
+.verdict { margin-top: 12px; padding: 10px; border-radius: 4px; font-size: 16px; font-weight: 700; text-transform: uppercase; text-align: center; color: #fff; }
+.verdict.phishing { background: #b91c1c; }
+.verdict.suspicious { background: #b45309; }
+.verdict.benign { background: #15803d; }
+#result p { margin: 8px 0 0; }
+#rules { margin: 8px 0; padding-left: 18px; }

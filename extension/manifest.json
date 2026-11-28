@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Vulens",
+  "version": "1.0.0",
+  "description": "Check the page you are on with your Vulens server.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
+  "action": { "default_popup": "popup.html", "default_title": "Vulens: check this page" }
+}
