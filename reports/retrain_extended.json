@@ -1,0 +1,347 @@
+{
+  "generated_at": "2026-11-29T19:48:07+00:00",
+  "feature_version": "features-2.2",
+  "train": {
+    "pages": 2590,
+    "phishing": 980,
+    "legitimate": 1610,
+    "added": {
+      "homepages_sample": 700,
+      "login_pages": 210,
+      "live_phishing": 280
+    }
+  },
+  "cross_validation": {
+    "logistic_regression": {
+      "oof_f1@0.5": 0.8809,
+      "oof_roc_auc": 0.9569
+    },
+    "random_forest": {
+      "oof_f1@0.5": 0.9097,
+      "oof_roc_auc": 0.9765
+    }
+  },
+  "served_algorithm": "random_forest",
+  "config": {
+    "phishing_threshold": 0.49,
+    "suspicious_threshold": 0.38,
+    "ml_weight": 0.8,
+    "disabled_rules": []
+  },
+  "after": {
+    "dataset test pages": {
+      "pages": 600,
+      "phishing_pages": 300,
+      "legitimate_pages": 300,
+      "flagged@suspicious": {
+        "accuracy": 0.9083,
+        "precision": 0.9554,
+        "recall": 0.8567,
+        "f1": 0.9033,
+        "false_positive_rate": 0.04,
+        "confusion_matrix": {
+          "tn": 288,
+          "fp": 12,
+          "fn": 43,
+          "tp": 257
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.8783,
+        "precision": 0.9871,
+        "recall": 0.7667,
+        "f1": 0.863,
+        "false_positive_rate": 0.01,
+        "confusion_matrix": {
+          "tn": 297,
+          "fp": 3,
+          "fn": 70,
+          "tp": 230
+        }
+      }
+    },
+    "homepages_sample, held out of training": {
+      "pages": 300,
+      "phishing_pages": 0,
+      "legitimate_pages": 300,
+      "flagged@suspicious": {
+        "accuracy": 0.96,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.04,
+        "confusion_matrix": {
+          "tn": 288,
+          "fp": 12,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.9833,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0167,
+        "confusion_matrix": {
+          "tn": 295,
+          "fp": 5,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    },
+    "login_pages, held out of training": {
+      "pages": 90,
+      "phishing_pages": 0,
+      "legitimate_pages": 90,
+      "flagged@suspicious": {
+        "accuracy": 0.9222,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0778,
+        "confusion_matrix": {
+          "tn": 83,
+          "fp": 7,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.9778,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0222,
+        "confusion_matrix": {
+          "tn": 88,
+          "fp": 2,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    },
+    "live_phishing, held out of training": {
+      "pages": 120,
+      "phishing_pages": 120,
+      "legitimate_pages": 0,
+      "flagged@suspicious": {
+        "accuracy": 0.9167,
+        "precision": 1.0,
+        "recall": 0.9167,
+        "f1": 0.9565,
+        "false_positive_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 10,
+          "tp": 110
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.875,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "false_positive_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 15,
+          "tp": 105
+        }
+      }
+    },
+    "homepages_holdout, never seen": {
+      "pages": 300,
+      "phishing_pages": 0,
+      "legitimate_pages": 300,
+      "flagged@suspicious": {
+        "accuracy": 0.9533,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0467,
+        "confusion_matrix": {
+          "tn": 286,
+          "fp": 14,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.9733,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0267,
+        "confusion_matrix": {
+          "tn": 292,
+          "fp": 8,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    }
+  },
+  "before": {
+    "dataset test pages": {
+      "pages": 600,
+      "phishing_pages": 300,
+      "legitimate_pages": 300,
+      "flagged@suspicious": {
+        "accuracy": 0.9117,
+        "precision": 0.9364,
+        "recall": 0.8833,
+        "f1": 0.9091,
+        "false_positive_rate": 0.06,
+        "confusion_matrix": {
+          "tn": 282,
+          "fp": 18,
+          "fn": 35,
+          "tp": 265
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.8933,
+        "precision": 0.9758,
+        "recall": 0.8067,
+        "f1": 0.8832,
+        "false_positive_rate": 0.02,
+        "confusion_matrix": {
+          "tn": 294,
+          "fp": 6,
+          "fn": 58,
+          "tp": 242
+        }
+      }
+    },
+    "homepages_sample, held out of training": {
+      "pages": 300,
+      "phishing_pages": 0,
+      "legitimate_pages": 300,
+      "flagged@suspicious": {
+        "accuracy": 0.5833,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.4167,
+        "confusion_matrix": {
+          "tn": 175,
+          "fp": 125,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.7967,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.2033,
+        "confusion_matrix": {
+          "tn": 239,
+          "fp": 61,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    },
+    "login_pages, held out of training": {
+      "pages": 90,
+      "phishing_pages": 0,
+      "legitimate_pages": 90,
+      "flagged@suspicious": {
+        "accuracy": 0.6444,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.3556,
+        "confusion_matrix": {
+          "tn": 58,
+          "fp": 32,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.8333,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.1667,
+        "confusion_matrix": {
+          "tn": 75,
+          "fp": 15,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    },
+    "live_phishing, held out of training": {
+      "pages": 120,
+      "phishing_pages": 120,
+      "legitimate_pages": 0,
+      "flagged@suspicious": {
+        "accuracy": 0.8917,
+        "precision": 1.0,
+        "recall": 0.8917,
+        "f1": 0.9427,
+        "false_positive_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 13,
+          "tp": 107
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.8,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "false_positive_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 24,
+          "tp": 96
+        }
+      }
+    },
+    "homepages_holdout, never seen": {
+      "pages": 300,
+      "phishing_pages": 0,
+      "legitimate_pages": 300,
+      "flagged@suspicious": {
+        "accuracy": 0.6467,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.3533,
+        "confusion_matrix": {
+          "tn": 194,
+          "fp": 106,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "flagged@phishing": {
+        "accuracy": 0.8033,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.1967,
+        "confusion_matrix": {
+          "tn": 241,
+          "fp": 59,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    }
+  },
+  "previous_model": "rf-20261115123403",
+  "saved_model": "rf-20261129194808"
+}

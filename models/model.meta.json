@@ -1,7 +1,23 @@
 {
-  "version": "rf-20261115123403",
+  "version": "rf-20261129194808",
   "algorithm": "RandomForest(300 trees, min_samples_leaf=2, class_weight=balanced) + path-decomposition explanations",
   "algorithm_id": "random_forest",
+  "recommended_config": {
+    "phishing_threshold": 0.49,
+    "suspicious_threshold": 0.38,
+    "ml_weight": 0.8,
+    "disabled_rules": []
+  },
+  "cross_validation": {
+    "logistic_regression": {
+      "oof_f1@0.5": 0.8809,
+      "oof_roc_auc": 0.9569
+    },
+    "random_forest": {
+      "oof_f1@0.5": 0.9097,
+      "oof_roc_auc": 0.9765
+    }
+  },
   "feature_version": "features-2.2",
   "feature_order": [
     "url_length",
@@ -58,41 +74,24 @@
     "wallet_seed_request",
     "claimed_brand_owned"
   ],
-  "trained_at": "2026-11-15T12:34:48+00:00",
-  "n_train": 1400,
-  "n_test": 600,
+  "trained_at": "2026-11-29T19:48:07+00:00",
+  "n_train": 2590,
+  "n_test": 1410,
   "seed": 42,
-  "dataset": "PhreshPhish-2000 (2000 pages)",
-  "recommended_config": {
-    "phishing_threshold": 0.54,
-    "suspicious_threshold": 0.42,
-    "ml_weight": 0.8,
-    "disabled_rules": []
-  },
-  "cross_validation": {
-    "logistic_regression": {
-      "oof_f1@0.5": 0.8996,
-      "oof_roc_auc": 0.9654
-    },
-    "random_forest": {
-      "oof_f1@0.5": 0.9328,
-      "oof_roc_auc": 0.9793
+  "dataset": "PhreshPhish-2000 (2000 pages) + 700 homepages_sample, 210 login_pages, 280 live_phishing",
+  "test_metrics": {
+    "accuracy": 0.9083,
+    "precision": 0.9554,
+    "recall": 0.8567,
+    "f1": 0.9033,
+    "false_positive_rate": 0.04,
+    "confusion_matrix": {
+      "tn": 288,
+      "fp": 12,
+      "fn": 43,
+      "tp": 257
     }
   },
-  "test_metrics": {
-    "accuracy": 0.9117,
-    "precision": 0.9364,
-    "recall": 0.8833,
-    "f1": 0.9091,
-    "false_positive_rate": 0.06,
-    "confusion_matrix": {
-      "tn": 282,
-      "fp": 18,
-      "fn": 35,
-      "tp": 265
-    },
-    "roc_auc": 0.9743
-  },
-  "rebuilt_from": "reports/features.csv (verified against reports/test_predictions.csv)",
-  "sha256": "3b78b77e2c8fa0845f49cc6cb769cbfac59b5b3e7dcb8cc77f45ab6533c0b19a"
+  "rebuilt_from": "reports/features.csv + reports/features_<added set>.csv",
+  "sha256": "a1be2cf55c84252242b05caef2ffc300f697bbe16b8bb34e5f23f7ae6375c33c"
 }
