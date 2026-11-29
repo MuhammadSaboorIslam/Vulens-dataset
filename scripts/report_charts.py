@@ -1,5 +1,3 @@
-"""Re-draw the evaluation charts from reports/evaluation.json + reports/test_predictions.csv
-(no raw pages needed). Usage: python scripts/report_charts.py"""
 from __future__ import annotations
 
 import csv
@@ -14,7 +12,7 @@ import numpy as np  # noqa: E402
 from scripts.evaluate import charts  # noqa: E402
 
 
-def main() -> None:
+def main():
     rep = ROOT / "reports"
     ev = json.loads((rep / "evaluation.json").read_text(encoding="utf-8"))
     rows = list(csv.DictReader((rep / "test_predictions.csv").open(encoding="utf-8")))

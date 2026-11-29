@@ -1,13 +1,3 @@
-"""Record a reproducible walkthrough video of the full demo scenario (proposal page 3).
-
-Requires: pip install playwright && playwright install chromium; ffmpeg for the .mp4.
-Usage:
-    uvicorn app.main:app --port 8000          (in another terminal, fresh data/ folder)
-    python scripts/record_demo.py --admin-pass ... --analyst-pass ... --viewer-pass ...
-Output: dist/demo/vulens_demo.mp4 (+ the raw .webm) and one PNG per step.
-
-Each step shows a caption bar at the top so the video can be watched without narration.
-"""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = ROOT / "fixtures" / "tests"
@@ -32,7 +22,7 @@ CAPTION_JS = """(text) => {
 STEP = 0
 
 
-def caption(page: Page, text: str, hold: float = 2.5) -> None:
+def caption(page, text, hold=2.5):
     global STEP
     STEP += 1
     page.evaluate(CAPTION_JS, f"Step {STEP}: {text}")
@@ -40,7 +30,7 @@ def caption(page: Page, text: str, hold: float = 2.5) -> None:
     page.screenshot(path=str(OUT / f"step_{STEP:02d}.png"))
 
 
-def login(page: Page, base: str, user: str, pw: str) -> None:
+def login(page, base, user, pw):
     page.goto(base + "/")
     page.wait_for_selector("#username")
     page.fill("#username", user)
@@ -50,12 +40,12 @@ def login(page: Page, base: str, user: str, pw: str) -> None:
     page.wait_for_selector("#who-name")
 
 
-def logout(page: Page) -> None:
+def logout(page):
     page.click("#logout")
     page.wait_for_selector("#username")
 
 
-def upload(page: Page, base: str, name: str, url: str) -> None:
+def upload(page, base, name, url):
     page.goto(base + "/#/analyze")
     page.wait_for_selector("#file")
     page.set_input_files("#file", str(FIX / name))
@@ -64,7 +54,7 @@ def upload(page: Page, base: str, name: str, url: str) -> None:
     page.click("button[type=submit]")
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://127.0.0.1:8000")
     ap.add_argument("--admin-pass", required=True)
@@ -76,8 +66,7 @@ def main() -> None:
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        ctx = browser.new_context(viewport={"width": 1280, "height": 800}, record_video_dir=str(OUT),
-                                  record_video_size={"width": 1280, "height": 800})
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800}, record_video_dir=str(OUT), record_video_size={"width": 1280, "height": 800})
         page = ctx.new_page()
 
         login(page, base, "analyst", args.analyst_pass)
@@ -97,8 +86,7 @@ def main() -> None:
 
         page.goto(base + "/#/analyze")
         page.wait_for_selector("#file")
-        page.set_input_files("#file", {"name": "invoice.exe", "mimeType": "application/octet-stream",
-                                       "buffer": b"MZ\x90\x00 not a web page"})
+        page.set_input_files("#file", {"name": "invoice.exe", "mimeType": "application/octet-stream", "buffer": b"MZ\x90\x00 not a web page"})
         page.click("button[type=submit]")
         page.wait_for_selector(".error:not(:empty)")
         caption(page, "Invalid input (.exe) is rejected before processing and the attempt is logged", 4)
@@ -173,8 +161,7 @@ def main() -> None:
     webm = OUT / "vulens_demo.webm"
     shutil.move(video, webm)
     if shutil.which("ffmpeg"):
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-c:v", "libx264", "-preset", "veryfast",
-                        "-crf", "26", "-pix_fmt", "yuv420p", str(OUT / "vulens_demo.mp4")], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", str(OUT / "vulens_demo.mp4")], check=True)
     print(f"done: {OUT}")
 
 

@@ -1,8 +1,3 @@
-"""Pack reports/ (json, md, csv) into a compressed base64 blob printed to stdout.
-
-Used to move evaluation results out of a notebook session where only text output is
-available. Restore with:  python scripts/export_reports.py --restore blob.txt
-"""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reports", default=str(ROOT / "reports"))
     ap.add_argument("--restore", help="file containing the printed blob")
@@ -29,7 +24,7 @@ def main() -> None:
             rep.mkdir(parents=True, exist_ok=True)
             for m in t.getmembers():
                 if not m.isfile() or "/" in m.name or m.name.startswith("."):
-                    continue  # only flat, regular files — never paths
+                    continue
                 (rep / m.name).write_bytes(t.extractfile(m).read())
                 print("restored", m.name)
         return
