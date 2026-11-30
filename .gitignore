@@ -23,10 +23,12 @@ fixtures/synthetic/
 Thumbs.db
 reports/_scratch/
 dist/
-docs/report/headings.json
 secrets/
 
 # Demo video source and local tooling (the rendered video lives in docs/demo/)
 demo-video/
 .claude/
 skills-lock.json
+
+# Automated tests are kept locally only
+tests/

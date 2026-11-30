@@ -15,4 +15,3 @@ ignore = [
 [lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S108", "E741", "B017", "SIM117", "S603"]
 "scripts/**" = ["S603", "S607"]   # scripts call git/ffmpeg/node deliberately
-"docs/report/**" = ["S603", "S607"]
