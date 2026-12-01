@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulens presentation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap">
+<style>
+:root {
+  --ink: #121A2B;
+  --ink2: #1C2740;
+  --paper: #F5F3EE;
+  --paper2: #E9E6DE;
+  --card: #FBFAF7;
+  --accent: #E0782F;
+  --accent-text: #A9481A;
+  --accent-soft: #F0A060;
+  --blue: #3563C9;
+  --blue-soft: #8FB0F0;
+  --amber: #E9B44C;
+  --grey: #A3ACBD;
+  --muted: #4A5568;
+  --muted-dark: #B9C3D6;
+  --line: #D6D1C4;
+  --head: 'Space Grotesk', Arial, sans-serif;
+  --body: 'Inter', Arial, sans-serif;
+}
+
+body { font-family: var(--body); }
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+section.dark { background: var(--ink); color: var(--paper); }
+section.alt { background: var(--paper2); }
+section.statement { background: var(--accent); color: var(--ink); justify-content: center; }
+
+.eyebrow { font-family: var(--body); font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--accent-text); }
+section.dark .eyebrow { color: var(--accent-soft); }
+.title { font-family: var(--head); font-size: 64px; font-weight: 600; line-height: 1.1; margin-top: 16px; }
+.lead { font-size: 32px; line-height: 1.4; color: var(--muted); margin-top: 24px; }
+section.dark .lead { color: var(--muted-dark); }
+.body { font-size: 28px; line-height: 1.4; color: var(--muted); }
+section.dark .body { color: var(--muted-dark); }
+.small { font-size: 24px; line-height: 1.4; color: var(--muted); }
+section.dark .small { color: var(--muted-dark); }
+.spacer { flex: 1; }
+
+/* cover */
+.cover-row { display: flex; gap: 96px; align-items: center; flex: 1; }
+.cover-text { flex: 1; display: flex; flex-direction: column; }
+.cover-name { font-family: var(--head); font-size: 200px; font-weight: 700; line-height: 1; letter-spacing: -4px; margin-top: 24px; }
+.cover-sub { font-family: var(--head); font-size: 44px; font-weight: 400; line-height: 1.2; color: var(--muted-dark); margin-top: 24px; }
+.cover-names { font-size: 28px; line-height: 1.5; color: var(--muted-dark); margin-top: 64px; }
+.verdict { width: 560px; background: var(--ink2); border: 2px solid #33415E; border-radius: 24px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; }
+.verdict-file { font-size: 24px; color: var(--muted-dark); }
+.verdict-score { font-family: var(--head); font-size: 120px; font-weight: 700; line-height: 1; color: var(--accent-soft); }
+.verdict-pill { align-self: flex-start; font-size: 24px; font-weight: 600; background: var(--accent); color: var(--ink); padding: 6px 20px; border-radius: 999px; }
+.verdict-reason { font-size: 24px; line-height: 1.35; color: var(--paper); border-top: 1px solid #33415E; padding-top: 14px; }
+
+/* statement */
+.big-statement { font-family: var(--head); font-size: 96px; font-weight: 600; line-height: 1.08; letter-spacing: -1px; }
+.statement-sub { font-size: 36px; line-height: 1.4; margin-top: 48px; width: 1300px; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 56px; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: 48px; display: flex; flex-direction: column; gap: 20px; }
+.card-icon { width: 64px; height: 64px; color: var(--blue); }
+.card-title { font-family: var(--head); font-size: 44px; font-weight: 600; }
+.card-text { font-size: 28px; line-height: 1.45; color: var(--muted); }
+.note-band { margin-top: 40px; display: flex; gap: 24px; align-items: center; background: var(--ink); color: var(--paper); border-radius: 20px; padding: 28px 40px; }
+.note-band-icon { width: 48px; height: 48px; color: var(--accent-soft); }
+.note-band-text { font-size: 28px; line-height: 1.4; }
+
+/* pipeline */
+.steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 56px; }
+.step { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; }
+.step-num { font-family: var(--head); font-size: 44px; font-weight: 700; color: var(--accent-text); }
+.step-title { font-family: var(--head); font-size: 30px; font-weight: 600; line-height: 1.15; }
+.step-text { font-size: 24px; line-height: 1.35; color: var(--muted); }
+.scale-label { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 56px; }
+.scale { display: flex; margin-top: 16px; border-radius: 16px; overflow: hidden; }
+.seg { padding: 24px 28px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; }
+.seg-benign { width: 38%; background: var(--blue); color: var(--paper); }
+.seg-susp { width: 11%; background: var(--amber); color: var(--ink); }
+.seg-phish { width: 51%; background: var(--accent); color: var(--ink); }
+.seg-name { font-family: var(--head); font-size: 32px; font-weight: 600; }
+.seg-range { font-size: 24px; }
+
+/* image slides */
+.figure { background: #FFFFFF; border: 2px solid var(--line); border-radius: 20px; padding: 16px; box-sizing: border-box; }
+.split { display: flex; gap: 56px; margin-top: 40px; align-items: flex-start; }
+.side { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.side-item { border-top: 2px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+.side-head { font-family: var(--head); font-size: 30px; font-weight: 600; }
+.side-text { font-size: 24px; line-height: 1.4; color: var(--muted); }
+
+/* tables */
+.table { font-family: var(--body); font-size: 24px; color: var(--ink); margin-top: 40px; width: 100%; }
+.table-tight { margin-top: 32px; }
+section.dark .table { color: var(--paper); }
+.row-head { background: var(--ink); color: var(--paper); }
+.row-alt { background: var(--paper2); }
+section.alt .row-alt { background: var(--card); }
+
+/* big numbers */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 64px; }
+.stats-2 { grid-template-columns: 1fr 1fr; }
+.stat { display: flex; flex-direction: column; gap: 12px; border-top: 3px solid var(--accent-soft); padding-top: 24px; }
+.stat-num { font-family: var(--head); font-size: 120px; font-weight: 700; line-height: 1; color: var(--paper); }
+.stat-num-accent { color: var(--accent-soft); }
+.stat-text { font-size: 28px; line-height: 1.4; color: var(--muted-dark); }
+.callout { margin-top: 56px; background: var(--ink2); border-left: 6px solid var(--accent); border-radius: 12px; padding: 32px 40px; }
+.callout-text { font-size: 30px; line-height: 1.45; color: var(--paper); }
+
+/* bar charts */
+.bars { display: flex; flex-direction: column; gap: 28px; margin-top: 40px; }
+.bar-group { display: flex; flex-direction: column; gap: 8px; }
+.bar-label { font-size: 28px; font-weight: 600; }
+.bar-line { display: flex; align-items: center; gap: 16px; }
+.bar-track { width: 1100px; display: flex; }
+.bar { height: 40px; border-radius: 0 8px 8px 0; }
+.bar-before { background: var(--grey); }
+.bar-after { background: var(--blue); }
+.bar-legit { background: var(--blue); }
+.bar-phish { background: var(--accent); }
+.bar-val { font-family: var(--head); font-size: 28px; font-weight: 600; white-space: nowrap; }
+.bar-tag { font-size: 24px; color: var(--muted); width: 200px; }
+.legend { display: flex; gap: 40px; margin-top: 32px; }
+.legend-item { display: flex; align-items: center; gap: 12px; }
+.swatch { width: 28px; height: 28px; border-radius: 6px; }
+.legend-text { font-size: 24px; color: var(--muted); }
+
+/* history rows */
+.hist { display: flex; flex-direction: column; margin-top: 40px; }
+.hist-row { display: flex; align-items: center; gap: 32px; border-top: 2px solid var(--line); padding: 18px 0; }
+.hist-head { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); border-top: none; padding-top: 0; }
+.hist-ver { width: 150px; font-family: var(--head); font-size: 30px; font-weight: 600; }
+.hist-change { width: 640px; font-size: 24px; line-height: 1.35; color: var(--muted); }
+.hist-f1 { width: 110px; font-family: var(--head); font-size: 30px; font-weight: 600; }
+.hist-bar { display: flex; align-items: center; gap: 16px; flex: 1; }
+.hist-fill { height: 32px; background: var(--accent); border-radius: 0 6px 6px 0; }
+.hist-fill-good { background: var(--blue); }
+.hist-val { font-size: 26px; font-weight: 600; white-space: nowrap; }
+
+/* metric column */
+.metric { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--line); padding-top: 16px; }
+.metric-num { font-family: var(--head); font-size: 88px; font-weight: 700; line-height: 1; color: var(--blue); }
+.metric-label { font-size: 26px; color: var(--muted); }
+.chips { display: flex; gap: 20px; margin-top: 24px; }
+.chip { font-size: 24px; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 6px 22px; }
+
+/* next steps */
+.flow { display: flex; align-items: stretch; gap: 0; margin-top: 64px; }
+.flow-card { flex: 1; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 36px 32px; display: flex; flex-direction: column; gap: 16px; }
+.flow-arrow { width: 56px; display: flex; align-items: center; justify-content: center; }
+.flow-icon { width: 56px; height: 56px; color: var(--accent-text); }
+.flow-title { font-family: var(--head); font-size: 34px; font-weight: 600; line-height: 1.15; }
+.flow-text { font-size: 24px; line-height: 1.4; color: var(--muted); }
+
+/* end */
+.end-title { font-family: var(--head); font-size: 140px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+.end-sub { font-size: 36px; line-height: 1.4; color: var(--muted-dark); margin-top: 40px; }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.in { animation: rise 600ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+.fade { animation: fadein 700ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+html, body { margin: 0; background: #2b2f38; }
+.frame { width: 960px; height: 540px; margin: 32px auto 8px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.stage { width: 1920px; height: 1080px; transform: scale(.5); transform-origin: 0 0; }
+.stage > section { width: 1920px; height: 1080px; }
+p, h1, h2, h3 { margin: 0; }
+.stage table { border-collapse: collapse; } .stage td, .stage th { padding: .35em .6em; text-align: left; }
+x-icon, x-shape { display: none; }
+.notes { width: 960px; margin: 0 auto 24px; color: #c9cfdb; font: 15px/1.5 Inter, Arial, sans-serif; }
+</style></head><body>
+<div class="frame"><div class="stage"><section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow">Information Security · Application and Web Security</p>
+<div class="cover-row">
+<div class="cover-text">
+<h1 class="cover-name">Vulens</h1>
+<p class="cover-sub">A phishing-page checker that explains its verdict</p>
+<p class="cover-names">Muhammad Saboor Islam (23L-3028)<br>Hasnat Akbar (19L-2385)</p>
+</div>
+<div class="verdict in" style="--i:2">
+<p class="verdict-file">phish_brand_clone.html</p>
+<p class="verdict-score">88%</p>
+<p class="verdict-pill">Phishing</p>
+<p class="verdict-reason">Password form posts to another domain</p>
+<p class="verdict-reason">Brand impersonation</p>
+<p class="verdict-reason">Brand in title but not in domain</p>
+<p class="verdict-reason">Suspicious top-level domain</p>
+</div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Hi, we are Saboor and Hasnat. Our project is Vulens: it checks a web page and says whether it looks like a phishing page, and it explains why. The card on the right is a real result from our test pages: a cloned brand login page scored 88%, and these are four of the rules that fired on it.</p><div class="frame"><div class="stage"><section id="problem" class="statement">
+<p class="big-statement in">Most tools say “safe” or “unsafe”.<br>Vulens says why.</p>
+<p class="statement-sub in" style="--i:2">A score from 0 to 100%, one of three verdicts (benign, suspicious or phishing) and the list of signs that pushed the score up.</p>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> A phishing page copies a real login page to steal passwords. Most checkers just give a yes or no, so the user has no idea why a page was flagged or whether to trust the result. Vulens gives a score, a verdict and the reasons, for example a password form sending data to a different domain.</p><div class="frame"><div class="stage"><section id="use">
+<p class="eyebrow">Two ways to use it</p>
+<h2 class="title">A web app and a browser extension</h2>
+<div class="cards">
+<div class="card in" style="--i:1">
+<x-icon name="Globe" class="card-icon"></x-icon>
+<h3 class="card-title">Web app</h3>
+<p class="card-text">Sign in, upload a saved page, read the score and the reasons. Results are kept in a history and can be exported. Three roles: admin, analyst and viewer.</p>
+</div>
+<div class="card in" style="--i:2">
+<x-icon name="Search" class="card-icon"></x-icon>
+<h3 class="card-title">Chrome extension</h3>
+<p class="card-text">One click sends the open page’s address and HTML to the local Vulens app. A popup shows the score, the verdict and the reasons.</p>
+</div>
+</div>
+<div class="note-band in" style="--i:3">
+<x-icon name="Lock" class="note-band-icon"></x-icon>
+<p class="note-band-text">The page is only read as text. It is never opened, run or fetched, so a malicious page cannot do anything to the app.</p>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> There are two ways in. The web app is for analysts working through saved pages; the extension is for checking the page you are looking at right now. Both go to the same engine. The important safety point: we never render or execute the page, we only parse it as text.</p><div class="frame"><div class="stage"><section id="pipeline" class="alt">
+<p class="eyebrow">How a page is checked</p>
+<h2 class="title">Six steps from upload to verdict</h2>
+<div class="steps">
+<div class="step in" style="--i:1"><p class="step-num">1</p><h3 class="step-title">Upload</h3><p class="step-text">A saved page, or one click in the extension</p></div>
+<div class="step in" style="--i:2"><p class="step-num">2</p><h3 class="step-title">Check the file</h3><p class="step-text">Over 2 MB, empty or not HTML is refused</p></div>
+<div class="step in" style="--i:3"><p class="step-num">3</p><h3 class="step-title">Read the signs</h3><p class="step-text">58 facts from the address and the page</p></div>
+<div class="step in" style="--i:4"><p class="step-num">4</p><h3 class="step-title">Rules + model</h3><p class="step-text">26 hand-written rules and a random forest</p></div>
+<div class="step in" style="--i:5"><p class="step-num">5</p><h3 class="step-title">Score</h3><p class="step-text">80% model, 20% rules</p></div>
+<div class="step in" style="--i:6"><p class="step-num">6</p><h3 class="step-title">Explain + save</h3><p class="step-text">Reasons shown, history saved, audit log written</p></div>
+</div>
+<p class="scale-label fade" style="--i:7">Score → verdict</p>
+<div class="scale fade" style="--i:8">
+<div class="seg seg-benign"><p class="seg-name">Benign</p><p class="seg-range">under 38%</p></div>
+<div class="seg seg-susp"><p class="seg-name" style="font-size:24px;font-style:normal;line-height:1.15;letter-spacing:0;text-transform:none" data-fit="grow">Suspicious</p><p class="seg-range">38–49%</p></div>
+<div class="seg seg-phish"><p class="seg-name">Phishing</p><p class="seg-range">49% or more</p></div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Walk left to right. The facts are things like a password box, a form that sends data to another site, or a brand name that does not match the address. The 26 rules look for known tricks, like an IP address used as the site name. The random forest gives its own probability from the same facts. We combine them 80/20, and the thresholds, 49% for phishing and 38% for suspicious, were set from the training data.</p><div class="frame"><div class="stage"><section id="architecture">
+<p class="eyebrow">Architecture</p>
+<h2 class="title">Four trust boundaries</h2>
+<div class="split">
+<div class="figure fade" style="--i:1"><img src="../diagrams/dfd.png" alt="Data flow diagram: admin, analyst and viewer clients send requests to the API layer, which passes validated bytes to the parse-only security engine and stores data in SQLite, stored pages and the hash-checked model" style="width:1150px; height:625px; object-fit:contain"></div>
+<div class="side">
+<div class="side-item in" style="--i:2"><h3 class="side-head">Untrusted client</h3><p class="side-text">Admin, analyst and viewer. Nothing they send is trusted.</p></div>
+<div class="side-item in" style="--i:3"><h3 class="side-head">Server</h3><p class="side-text">Sessions, CSRF, role checks, rate limits, safe errors.</p></div>
+<div class="side-item in" style="--i:4"><h3 class="side-head">Hostile content</h3><p class="side-text">The engine parses only: no JavaScript, no fetching.</p></div>
+<div class="side-item in" style="--i:5"><h3 class="side-head">Local storage</h3><p class="side-text">Hash-checked model, hash-chained audit log.</p></div>
+</div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> This is our data flow diagram. Red is the untrusted client side: the three roles. Blue is the server process, where every request is authenticated, CSRF-checked and role-checked. Orange is the hostile-content zone: the uploaded page only ever goes in here, and the engine only parses it. Green is local storage: the model file is loaded only if its SHA-256 matches, queries are parameterised, and the audit log is append-only with a hash chain.</p><div class="frame"><div class="stage"><section id="testing" class="alt">
+<p class="eyebrow">How we tested it</p>
+<h2 class="title">Eight rounds, from hand-made pages to the live web</h2>
+<table class="table">
+<tr class="row-head"><th style="width:6%">#</th><th style="width:24%">Round</th><th style="width:38%">Tested on</th><th style="width:32%">Question it answered</th></tr>
+<tr><td>1</td><td>Automated tests</td><td>210 tests: code, API, security, UI</td><td>Does it refuse what it should?</td></tr>
+<tr class="row-alt"><td>2</td><td>Hand-made pages</td><td>8 pages, checked through the extension</td><td>Right verdict on a known page?</td></tr>
+<tr><td>3</td><td>Research dataset</td><td>2,000 PhreshPhish pages, 600 for testing</td><td>Accurate on unseen pages?</td></tr>
+<tr class="row-alt"><td>4</td><td>First live run</td><td>604 top websites, 103 phishing links</td><td>Does it work on today’s web?</td></tr>
+<tr><td>5</td><td>Unseen home pages</td><td>300 top-site home pages</td><td>False alarms on home pages?</td></tr>
+<tr class="row-alt"><td>6</td><td>Real sign-in pages</td><td>300 real login pages (90 unseen)</td><td>Real login or fake one?</td></tr>
+<tr><td>7</td><td>Fresh phishing</td><td>400 live PhishTank and OpenPhish pages</td><td>Catches phishing online now?</td></tr>
+<tr class="row-alt"><td>8</td><td>Final live run</td><td>152 real sites, 150 live phishing pages</td><td>How good is it in real use?</td></tr>
+</table>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Each round answered a different question, and in every round the model was measured only on pages it had not been trained on. Rounds 4 to 8 are the interesting ones: they are real websites opened in a real browser with the extension loaded.</p><div class="frame"><div class="stage"><section id="first-live" class="dark">
+<p class="eyebrow">What went wrong at first</p>
+<h2 class="title">Good on the dataset, too many false alarms on the real web</h2>
+<div class="stats">
+<div class="stat in" style="--i:1"><p class="stat-num stat-num-accent">31%</p><p class="stat-text">of 604 well-known websites flagged by the first model</p></div>
+<div class="stat in" style="--i:2"><p class="stat-num">101</p><p class="stat-text">of them called phishing outright, 88 more suspicious</p></div>
+<div class="stat in" style="--i:3"><p class="stat-num">82</p><p class="stat-text">of those 101 had no rule firing: the model decided alone</p></div>
+</div>
+<div class="callout in" style="--i:4">
+<p class="callout-text">nutflex.com, a page about eating nuts with no form and no password box, scored 67% phishing: the model gave it 71% for a short address, and one rule fired because “nutflex” looks like “netflix”.</p>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> On the research dataset the first model wrongly flagged only about 2% of legitimate pages, so it looked good. Then we ran it on 604 real well-known websites and it flagged 31% of them. In 82 of the 101 phishing calls not a single rule fired; the model gave scores of 60 to 72% by itself. Nutflex is a nice example: harmless page, still called phishing.</p><div class="frame"><div class="stage"><section id="cause">
+<p class="eyebrow">The real cause</p>
+<h2 class="title">The training data taught the wrong lesson</h2>
+<div class="split" style="margin-top:56px">
+<div style="width:940px; display:flex; flex-direction:column">
+<p class="small">Share of pages in the research dataset that are home pages</p>
+<div class="bars" style="margin-top:24px">
+<div class="bar-group in" style="--i:1"><p class="bar-label">Legitimate pages</p><div class="bar-line"><div class="bar-track" style="width:760px"><div class="bar bar-legit" style="width:10%"></div></div><p class="bar-val">10%</p></div></div>
+<div class="bar-group in" style="--i:2"><p class="bar-label">Phishing pages</p><div class="bar-line"><div class="bar-track" style="width:760px"><div class="bar bar-phish" style="width:71%"></div></div><p class="bar-val">71%</p></div></div>
+</div>
+<p class="body in" style="--i:3; margin-top:48px">So the model learned that <b>a home page with a short address is probably phishing</b>. Real sites like apple.com have exactly that shape.</p>
+</div>
+<div class="side">
+<p class="small" style="font-weight:600; letter-spacing:2px; text-transform:uppercase">We also found</p>
+<div class="side-item in" style="--i:4"><h3 class="side-head">An old phishing list</h3><p class="side-text">Most links were already cleaned up, which made the first model look better than it was.</p></div>
+<div class="side-item in" style="--i:5"><h3 class="side-head">A collector gap</h3><p class="side-text">It skipped big hosting sites, where a lot of phishing lives.</p></div>
+<div class="side-item in" style="--i:6"><h3 class="side-head">A wrong brand rule</h3><p class="side-text">Gmail on google.com and Teams on live.com counted as fakes.</p></div>
+</div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> The cause was in the training data. Only 10% of the legitimate pages in the dataset were home pages, but 71% of the phishing pages were. So the model learned a shortcut. We also caught two mistakes in our own testing and one wrong rule, listed on the right.</p><div class="frame"><div class="stage"><section id="fixes" class="alt">
+<p class="eyebrow">How we fixed it</p>
+<h2 class="title">Fix the cause, measure every fix</h2>
+<table class="table">
+<tr class="row-head"><th style="width:31%">Problem</th><th style="width:36%">What we did</th><th style="width:33%">What happened</th></tr>
+<tr><td>Too few real home pages</td><td>Added 700 top-site home pages</td><td>Home-page false alarms 35% → 5%</td></tr>
+<tr class="row-alt"><td>Real login pages flagged</td><td>Added 210 real sign-in pages</td><td>Sign-in false alarms 36% → 8%</td></tr>
+<tr><td>Old phishing list</td><td>Added 280 fresh PhishTank and OpenPhish pages</td><td>Live phishing caught 89% → 92%</td></tr>
+<tr class="row-alt"><td>Brand rule fired on a brand’s own sites</td><td>A list of each brand’s official sites</td><td>Google and Microsoft pages pass</td></tr>
+<tr><td>Misspelled-brand rule fired on spelling alone</td><td>Also needs a form, sign-in words or the brand on the page</td><td>nutflex.com 67% phishing → 29% benign</td></tr>
+<tr class="row-alt"><td>Pages over 2 MB failed</td><td>The extension trims very large pages</td><td>YouTube Music gets a verdict</td></tr>
+</table>
+<p class="small" style="margin-top:28px"><b>Tested and rejected:</b> “no form means never phishing” cut phishing caught from 81% to 40%.</p>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> We fixed the training data rather than hiding the symptom, and measured every fix before keeping it. One shortcut we tried and threw away: never call a page phishing if it has no form. It halved the phishing we caught, because many phishing pages have no form in their saved HTML. After the retrain, the thresholds were set again from the training data.</p><div class="frame"><div class="stage"><section id="before-after">
+<p class="eyebrow">Before and after the retrain</p>
+<h2 class="title">False alarms down, at a small cost</h2>
+<div class="legend">
+<div class="legend-item"><div class="swatch bar-before"></div><p class="legend-text">First model (15 Nov)</p></div>
+<div class="legend-item"><div class="swatch bar-after"></div><p class="legend-text">Final model (29 Nov)</p></div>
+</div>
+<div class="bars" style="gap:24px; margin-top:28px">
+<div class="bar-group in" style="--i:1"><p class="bar-label">Unseen home pages wrongly flagged (lower is better)</p>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-before" style="width:35.3%; height:32px"></div></div><p class="bar-val">35.3%</p></div>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-after" style="width:4.7%; height:32px"></div></div><p class="bar-val">4.7%</p></div></div>
+<div class="bar-group in" style="--i:2"><p class="bar-label">Unseen sign-in pages wrongly flagged (lower is better)</p>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-before" style="width:35.6%; height:32px"></div></div><p class="bar-val">35.6%</p></div>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-after" style="width:7.8%; height:32px"></div></div><p class="bar-val">7.8%</p></div></div>
+<div class="bar-group in" style="--i:3"><p class="bar-label">Unseen live phishing caught (higher is better)</p>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-before" style="width:89.2%; height:32px"></div></div><p class="bar-val">89.2%</p></div>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-after" style="width:91.7%; height:32px"></div></div><p class="bar-val">91.7%</p></div></div>
+<div class="bar-group in" style="--i:4"><p class="bar-label">Dataset phishing caught: the cost (higher is better)</p>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-before" style="width:88.3%; height:32px"></div></div><p class="bar-val">88.3%</p></div>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-after" style="width:85.7%; height:32px"></div></div><p class="bar-val">85.7%</p></div></div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> All the fixes went into one retrain, so this shows their combined effect, on pages neither model was trained on, counting suspicious and phishing verdicts as flagged. False alarms on home pages fell from 35% to under 5%, on sign-in pages from 36% to 8%, and we caught slightly more live phishing. The cost is a small drop on the original dataset, because the final model is more careful about calling a page phishing. Source: reports/retrain_extended.json.</p><div class="frame"><div class="stage"><section id="live-test" class="dark">
+<p class="eyebrow">Final live run through the extension</p>
+<h2 class="title">Real browser, real pages, all unseen</h2>
+<div class="stats stats-2" style="margin-top:48px">
+<div class="stat in" style="--i:1"><p class="stat-num stat-num-accent">84.7%</p><p class="stat-text">of 150 live phishing pages flagged</p></div>
+<div class="stat in" style="--i:2"><p class="stat-num">13.2%</p><p class="stat-text">of 152 normal sites wrongly flagged, down from 31% in the first live run</p></div>
+</div>
+<table class="table fade" style="--i:3; margin-top:48px">
+<tr class="row-head" style="background:#2A3654"><th style="width:34%">Pages checked</th><th style="width:22%; text-align:right">Called phishing</th><th style="width:22%; text-align:right">Suspicious</th><th style="width:22%; text-align:right">Benign</th></tr>
+<tr><td>150 live phishing pages</td><td style="text-align:right">109</td><td style="text-align:right">18</td><td style="text-align:right">23</td></tr>
+<tr style="background:#1C2740"><td>152 legitimate websites</td><td style="text-align:right">7</td><td style="text-align:right">13</td><td style="text-align:right">132</td></tr>
+</table>
+<p class="small" style="margin-top:28px">Counting only “phishing” verdicts: 72.7% caught, 4.6% false alarms. The extension did not fail on any page out of 1,145 links tried.</p>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> This is the number that matters most: real use. A real Chromium browser with the extension loaded, on pages the model had never seen. Counting suspicious as flagged, we caught 85% of live phishing and wrongly flagged 13% of normal sites, compared with 31% in the first live run. If you only count the phishing verdict, it is 73% caught and under 5% false alarms. Of the 1,145 links we tried, the rest were offline, errored or already taken down.</p><div class="frame"><div class="stage"><section id="confusion">
+<p class="eyebrow">Evaluation · 1,410 unseen test pages</p>
+<h2 class="title">Right and wrong answers</h2>
+<div class="split">
+<div class="figure fade" style="--i:1"><img src="../../reports/confusion_matrix.png" alt="Confusion matrix of the final model: 945 legitimate pages correct, 45 legitimate pages flagged, 53 phishing pages missed, 367 phishing pages caught" style="width:620px; height:558px; object-fit:contain"></div>
+<div class="side" style="gap:32px">
+<div style="display:flex; gap:48px">
+<div class="metric in" style="--i:2; flex:1"><p class="metric-num">89%</p><p class="metric-label">precision</p></div>
+<div class="metric in" style="--i:3; flex:1"><p class="metric-num">87%</p><p class="metric-label">recall</p></div>
+<div class="metric in" style="--i:4; flex:1"><p class="metric-num">0.88</p><p class="metric-label">F1 score</p></div>
+</div>
+<p class="body in" style="--i:5">Caught <b>367 of 420</b> phishing pages.<br>Wrongly flagged <b>45 of 990</b> legitimate pages.</p>
+<p class="small in" style="--i:6">“Flagged” means a verdict of suspicious or phishing. Test pages were never used in training.</p>
+</div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> These charts come straight from the reports folder, made by the evaluation script for the final model on 1,410 pages it was not trained on: 420 phishing and 990 legitimate. Precision 89%: when we flag something, we are right 89% of the time. Recall 87%: we catch 87% of phishing.</p><div class="frame"><div class="stage"><section id="roc">
+<p class="eyebrow">Evaluation · rules alone vs the model</p>
+<h2 class="title">Rules alone are the weakest line</h2>
+<div class="figure fade" style="--i:1; margin-top:32px; align-self:center"><img src="../../reports/roc_pr.png" alt="ROC and precision-recall curves on the test set: the hybrid and random forest lines are highest, logistic regression slightly lower, and the rules-only line far below" style="width:1350px; height:540px; object-fit:contain"></div>
+<div class="chips in" style="--i:2; justify-content:center">
+<p class="chip">ROC AUC · rules only 0.82</p>
+<p class="chip">logistic regression 0.94</p>
+<p class="chip">random forest 0.97</p>
+<p class="chip">hybrid (served) 0.97</p>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> The grey line is the 26 hand-written rules on their own, and it is clearly the weakest. The random forest and the combined score we serve are on top. A line closer to the top-left on the ROC, and closer to the top on precision-recall, is better. The rules still matter: they are what produce the human-readable reasons.</p><div class="frame"><div class="stage"><section id="rules">
+<p class="eyebrow">Evaluation · which rules fire</p>
+<h2 class="title">Free hosting is the strongest sign</h2>
+<div class="split">
+<div class="figure fade" style="--i:1"><img src="../../reports/rule_coverage.png" alt="How often each of the 26 rules fires on phishing pages (red) and on benign pages (green); R21 free hosting fires on about 54% of phishing pages" style="width:845px; height:610px; object-fit:contain"></div>
+<div class="side">
+<div class="side-item in" style="--i:2"><h3 class="side-head">R21 Free hosting platform</h3><p class="side-text">Fires on 54.1% of phishing pages and 0.3% of legitimate ones.</p></div>
+<div class="side-item in" style="--i:3"><h3 class="side-head">R26 Login page on free hosting</h3><p class="side-text">26.6% of phishing, 0.1% of legitimate.</p></div>
+<div class="side-item in" style="--i:4"><h3 class="side-head">R25 Wallet recovery phrase</h3><p class="side-text">12.2% of phishing: crypto-wallet phishing is common.</p></div>
+<div class="side-item in" style="--i:5"><h3 class="side-head">R06 Hidden iframe: a weak rule</h3><p class="side-text">Fires more on legitimate pages (6.3%) than on phishing (1.7%).</p></div>
+</div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Red bars are phishing pages, green are legitimate. Modern phishing lives on free hosting and developer platforms like pages.dev, vercel.app and blogspot, and R21 catches more than half of it while almost never firing on real sites. R06, the hidden-iframe rule, is the opposite: analytics and consent frames are invisible iframes, so it fires more on legitimate pages. That is why rules alone are weak and the model weights them.</p><div class="frame"><div class="stage"><section id="weights" class="alt">
+<p class="eyebrow">Evaluation · what a simple model learned</p>
+<h2 class="title">Warning signs and good signs</h2>
+<div class="split">
+<div class="figure fade" style="--i:1"><img src="../../reports/lr_coefficients.png" alt="Weights of the logistic regression comparison model: free hosting, URL length and hyphens in the host push towards phishing; HTTPS pushes slightly towards benign" style="width:964px; height:620px; object-fit:contain"></div>
+<div class="side">
+<div class="side-item in" style="--i:2"><h3 class="side-head">Towards phishing</h3><p class="side-text">Free hosting (+2.06), a long URL (+1.47), hyphens in the host (+1.14), a suspicious top-level domain (+0.92).</p></div>
+<div class="side-item in" style="--i:3"><h3 class="side-head">Towards benign</h3><p class="side-text">Using HTTPS (−0.76) counts slightly in a page’s favour.</p></div>
+<div class="side-item in" style="--i:4"><h3 class="side-head">Note</h3><p class="side-text">This is the logistic regression we compared against, not the served random forest.</p></div>
+</div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> This chart is from the simpler comparison model, logistic regression, because its weights are easy to read. Red bars push a page towards phishing, green towards benign. Free hosting is the strongest warning sign; HTTPS helps a little, which makes sense since most phishing sites now have HTTPS too. The random forest we actually serve ranks free hosting and host entropy highest.</p><div class="frame"><div class="stage"><section id="history">
+<p class="eyebrow">How the model improved</p>
+<h2 class="title">Five versions, false alarms halved</h2>
+<div class="hist">
+<div class="hist-row hist-head"><p class="hist-ver" style="font-family:var(--body); font-size:24px">Version</p><p class="hist-change" style="font-weight:600; color:var(--muted)">What changed</p><p class="hist-f1" style="font-family:var(--body); font-size:24px">F1</p><p style="font-size:24px">False alarm rate</p></div>
+<div class="hist-row in" style="--i:1"><p class="hist-ver">1.1</p><p class="hist-change">Starter: 20 classic-kit rules, logistic regression</p><p class="hist-f1">0.83</p><div class="hist-bar"><div style="width:480px; display:flex"><div class="hist-fill" style="width:84%"></div></div><p class="hist-val">12.7%</p></div></div>
+<div class="hist-row in" style="--i:2"><p class="hist-ver">2.0</p><p class="hist-change">Error analysis: free hosting, shorteners, brand typos, wallet seeds; random forest</p><p class="hist-f1">0.92</p><div class="hist-bar"><div style="width:480px; display:flex"><div class="hist-fill hist-fill-good" style="width:47%"></div></div><p class="hist-val">7.0%</p></div></div>
+<div class="hist-row in" style="--i:3"><p class="hist-ver">2.1</p><p class="hist-change">Rule fixes: some rules only count on login pages</p><p class="hist-f1">0.93</p><div class="hist-bar"><div style="width:480px; display:flex"><div class="hist-fill hist-fill-good" style="width:38%"></div></div><p class="hist-val">5.7%</p></div></div>
+<div class="hist-row in" style="--i:4"><p class="hist-ver">2.2 all</p><p class="hist-change">Brand-ownership feature added</p><p class="hist-f1">0.93</p><div class="hist-bar"><div style="width:480px; display:flex"><div class="hist-fill hist-fill-good" style="width:42%"></div></div><p class="hist-val">6.3%</p></div></div>
+<div class="hist-row in" style="--i:5"><p class="hist-ver">2.2 served</p><p class="hist-change">Trained without 5 page-size features</p><p class="hist-f1">0.91</p><div class="hist-bar"><div style="width:480px; display:flex"><div class="hist-fill hist-fill-good" style="width:40%"></div></div><p class="hist-val">6.0%</p></div></div>
+</div>
+<p class="small" style="margin-top:24px">Same 2,000-page PhreshPhish sample and the same 600 test pages in every row; flagged at the suspicious threshold.</p>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Every row is measured the same way, so they are comparable. The big jump was version 2.0, from error analysis: we looked at what we got wrong and added free hosting, link shorteners, brand typos and wallet seed-phrase requests. 2.1 stopped the hidden-iframe and similar rules firing on normal pages. For the served model we dropped five pure page-size features: the cross-validated F1 was the same, and it behaved better on small unseen pages.</p><div class="frame"><div class="stage"><section id="security" class="alt">
+<p class="eyebrow">Is the app itself safe?</p>
+<h2 class="title">A security tool has to be secure too</h2>
+<table class="table table-tight">
+<tr class="row-head"><th style="width:26%">Protection</th><th style="width:74%">What it does</th></tr>
+<tr><td>Password hashing</td><td>Stored as Argon2 hashes, never as plain text</td></tr>
+<tr class="row-alt"><td>Sessions</td><td>A login expires after 30 minutes</td></tr>
+<tr><td>Three roles</td><td>Viewer, analyst, admin, checked on every request; a test tries every page with every role</td></tr>
+<tr class="row-alt"><td>CSRF check</td><td>A request that changes something is refused without that login’s secret token</td></tr>
+<tr><td>Rate limits</td><td>5 login attempts and 30 page checks a minute</td></tr>
+<tr class="row-alt"><td>Upload limits</td><td>Over 2 MB, empty or non-HTML files are refused</td></tr>
+<tr><td>Safe reading</td><td>An uploaded page is only read as text, never opened or run</td></tr>
+<tr class="row-alt"><td>Safe errors</td><td>A short message, never internal details</td></tr>
+<tr><td>Audit log</td><td>Logins, uploads, verdicts, exports and refusals; each record chained to the one before</td></tr>
+</table>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Since this is a security course, the app has to protect itself, and every one of these protections has automated tests. The audit log is hash-chained, so if someone edits a record, the chain breaks and we detect it. Database queries are parameterised, so no SQL injection.</p><div class="frame"><div class="stage"><section id="speed" class="dark">
+<p class="eyebrow">Speed and tests</p>
+<h2 class="title">Fast enough to check every page</h2>
+<div class="stats">
+<div class="stat in" style="--i:1"><p class="stat-num stat-num-accent">97 ms</p><p class="stat-text">average time for one page check</p></div>
+<div class="stat in" style="--i:2"><p class="stat-num">210 ms</p><p class="stat-text">95% of checks finish within this</p></div>
+<div class="stat in" style="--i:3"><p class="stat-num">210</p><p class="stat-text">automated tests pass: code, API, security checks and the web pages</p></div>
+</div>
+<p class="small" style="margin-top:56px">6 accessibility tests are skipped because they need an extra tool that is not installed.</p>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Timed over 300 pages through the full pipeline: about 97 milliseconds on average, and 95% under 210 milliseconds, so the extension feels instant. 210 automated tests pass; 6 accessibility tests are skipped because they need an extra tool.</p><div class="frame"><div class="stage"><section id="next">
+<p class="eyebrow">What we can do next</p>
+<h2 class="title">Keep learning after it ships</h2>
+<div class="flow">
+<div class="flow-card in" style="--i:1"><x-icon name="Cloud" class="flow-icon"></x-icon><h3 class="flow-title">Central learning server</h3><p class="flow-text">The app and the extension send each page’s 58 facts and the user’s right or wrong feedback.</p></div>
+<div class="flow-arrow"><x-shape kind="arrow-right" style="background:var(--line); width:40px; height:20px"></x-shape></div>
+<div class="flow-card in" style="--i:2"><x-icon name="Clock" class="flow-icon"></x-icon><h3 class="flow-title">Fresh phishing daily</h3><p class="flow-text">Collect newly published phishing sites from PhishTank and OpenPhish every day.</p></div>
+<div class="flow-arrow"><x-shape kind="arrow-right" style="background:var(--line); width:40px; height:20px"></x-shape></div>
+<div class="flow-card in" style="--i:3"><x-icon name="Database" class="flow-icon"></x-icon><h3 class="flow-title">A balanced batch</h3><p class="flow-text">500 phishing and 500 normal pages a day, so it keeps up without flagging normal sites.</p></div>
+<div class="flow-arrow"><x-shape kind="arrow-right" style="background:var(--line); width:40px; height:20px"></x-shape></div>
+<div class="flow-card in" style="--i:4"><x-icon name="Verified" class="flow-icon"></x-icon><h3 class="flow-title">Replace only if better</h3><p class="flow-text">Retrain on the growing data; a new model goes live only if it scores better on unseen pages.</p></div>
+</div>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Right now Vulens is one fixed trained model. Phishing changes every day, so the next step is a loop: collect feedback and fresh phishing, add a balanced batch daily, retrain, and only swap the model if it beats the old one on pages it has not seen.</p><div class="frame"><div class="stage"><section id="end" class="dark" style="justify-content:center">
+<p class="eyebrow">Vulens</p>
+<h2 class="end-title in" style="margin-top:24px">Thank you.<br>Questions?</h2>
+<p class="end-sub in" style="--i:2">Live demo: the web app, then the Chrome extension on a real page.</p>
+<p class="cover-names" style="margin-top:48px">Muhammad Saboor Islam (23L-3028) · Hasnat Akbar (19L-2385)</p>
+
+</section>
+</div></div><p class="notes"><b>Notes:</b> Thank the audience, then switch to the demo: sign in to the web app, upload one phishing sample and one benign page, show the reasons panel, then open a real page and click the extension.</p>
+</body></html>

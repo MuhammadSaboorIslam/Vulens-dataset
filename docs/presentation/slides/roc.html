@@ -1,0 +1,12 @@
+<section id="roc">
+<p class="eyebrow">Evaluation · rules alone vs the model</p>
+<h2 class="title">Rules alone are the weakest line</h2>
+<div class="figure fade" style="--i:1; margin-top:32px; align-self:center"><img src="../../../reports/roc_pr.png" alt="ROC and precision-recall curves on the test set: the hybrid and random forest lines are highest, logistic regression slightly lower, and the rules-only line far below" style="width:1350px; height:540px; object-fit:contain"></div>
+<div class="chips in" style="--i:2; justify-content:center">
+<p class="chip">ROC AUC · rules only 0.82</p>
+<p class="chip">logistic regression 0.94</p>
+<p class="chip">random forest 0.97</p>
+<p class="chip">hybrid (served) 0.97</p>
+</div>
+<aside>The grey line is the 26 hand-written rules on their own, and it is clearly the weakest. The random forest and the combined score we serve are on top. A line closer to the top-left on the ROC, and closer to the top on precision-recall, is better. The rules still matter: they are what produce the human-readable reasons.</aside>
+</section>

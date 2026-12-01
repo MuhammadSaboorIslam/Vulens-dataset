@@ -1,0 +1,23 @@
+<section id="before-after">
+<p class="eyebrow">Before and after the retrain</p>
+<h2 class="title">False alarms down, at a small cost</h2>
+<div class="legend">
+<div class="legend-item"><div class="swatch bar-before"></div><p class="legend-text">First model (15 Nov)</p></div>
+<div class="legend-item"><div class="swatch bar-after"></div><p class="legend-text">Final model (29 Nov)</p></div>
+</div>
+<div class="bars" style="gap:24px; margin-top:28px">
+<div class="bar-group in" style="--i:1"><p class="bar-label">Unseen home pages wrongly flagged (lower is better)</p>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-before" style="width:35.3%; height:32px"></div></div><p class="bar-val">35.3%</p></div>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-after" style="width:4.7%; height:32px"></div></div><p class="bar-val">4.7%</p></div></div>
+<div class="bar-group in" style="--i:2"><p class="bar-label">Unseen sign-in pages wrongly flagged (lower is better)</p>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-before" style="width:35.6%; height:32px"></div></div><p class="bar-val">35.6%</p></div>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-after" style="width:7.8%; height:32px"></div></div><p class="bar-val">7.8%</p></div></div>
+<div class="bar-group in" style="--i:3"><p class="bar-label">Unseen live phishing caught (higher is better)</p>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-before" style="width:89.2%; height:32px"></div></div><p class="bar-val">89.2%</p></div>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-after" style="width:91.7%; height:32px"></div></div><p class="bar-val">91.7%</p></div></div>
+<div class="bar-group in" style="--i:4"><p class="bar-label">Dataset phishing caught: the cost (higher is better)</p>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-before" style="width:88.3%; height:32px"></div></div><p class="bar-val">88.3%</p></div>
+<div class="bar-line"><div class="bar-track"><div class="bar bar-after" style="width:85.7%; height:32px"></div></div><p class="bar-val">85.7%</p></div></div>
+</div>
+<aside>All the fixes went into one retrain, so this shows their combined effect, on pages neither model was trained on, counting suspicious and phishing verdicts as flagged. False alarms on home pages fell from 35% to under 5%, on sign-in pages from 36% to 8%, and we caught slightly more live phishing. The cost is a small drop on the original dataset, because the final model is more careful about calling a page phishing. Source: reports/retrain_extended.json.</aside>
+</section>

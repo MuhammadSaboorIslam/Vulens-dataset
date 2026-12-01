@@ -1,0 +1,21 @@
+<section id="cause">
+<p class="eyebrow">The real cause</p>
+<h2 class="title">The training data taught the wrong lesson</h2>
+<div class="split" style="margin-top:56px">
+<div style="width:940px; display:flex; flex-direction:column">
+<p class="small">Share of pages in the research dataset that are home pages</p>
+<div class="bars" style="margin-top:24px">
+<div class="bar-group in" style="--i:1"><p class="bar-label">Legitimate pages</p><div class="bar-line"><div class="bar-track" style="width:760px"><div class="bar bar-legit" style="width:10%"></div></div><p class="bar-val">10%</p></div></div>
+<div class="bar-group in" style="--i:2"><p class="bar-label">Phishing pages</p><div class="bar-line"><div class="bar-track" style="width:760px"><div class="bar bar-phish" style="width:71%"></div></div><p class="bar-val">71%</p></div></div>
+</div>
+<p class="body in" style="--i:3; margin-top:48px">So the model learned that <b>a home page with a short address is probably phishing</b>. Real sites like apple.com have exactly that shape.</p>
+</div>
+<div class="side">
+<p class="small" style="font-weight:600; letter-spacing:2px; text-transform:uppercase">We also found</p>
+<div class="side-item in" style="--i:4"><h3 class="side-head">An old phishing list</h3><p class="side-text">Most links were already cleaned up, which made the first model look better than it was.</p></div>
+<div class="side-item in" style="--i:5"><h3 class="side-head">A collector gap</h3><p class="side-text">It skipped big hosting sites, where a lot of phishing lives.</p></div>
+<div class="side-item in" style="--i:6"><h3 class="side-head">A wrong brand rule</h3><p class="side-text">Gmail on google.com and Teams on live.com counted as fakes.</p></div>
+</div>
+</div>
+<aside>The cause was in the training data. Only 10% of the legitimate pages in the dataset were home pages, but 71% of the phishing pages were. So the model learned a shortcut. We also caught two mistakes in our own testing and one wrong rule, listed on the right.</aside>
+</section>

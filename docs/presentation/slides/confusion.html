@@ -1,0 +1,17 @@
+<section id="confusion">
+<p class="eyebrow">Evaluation · 1,410 unseen test pages</p>
+<h2 class="title">Right and wrong answers</h2>
+<div class="split">
+<div class="figure fade" style="--i:1"><img src="../../../reports/confusion_matrix.png" alt="Confusion matrix of the final model: 945 legitimate pages correct, 45 legitimate pages flagged, 53 phishing pages missed, 367 phishing pages caught" style="width:620px; height:558px; object-fit:contain"></div>
+<div class="side" style="gap:32px">
+<div style="display:flex; gap:48px">
+<div class="metric in" style="--i:2; flex:1"><p class="metric-num">89%</p><p class="metric-label">precision</p></div>
+<div class="metric in" style="--i:3; flex:1"><p class="metric-num">87%</p><p class="metric-label">recall</p></div>
+<div class="metric in" style="--i:4; flex:1"><p class="metric-num">0.88</p><p class="metric-label">F1 score</p></div>
+</div>
+<p class="body in" style="--i:5">Caught <b>367 of 420</b> phishing pages.<br>Wrongly flagged <b>45 of 990</b> legitimate pages.</p>
+<p class="small in" style="--i:6">“Flagged” means a verdict of suspicious or phishing. Test pages were never used in training.</p>
+</div>
+</div>
+<aside>These charts come straight from the reports folder, made by the evaluation script for the final model on 1,410 pages it was not trained on: 420 phishing and 990 legitimate. Precision 89%: when we flag something, we are right 89% of the time. Recall 87%: we catch 87% of phishing.</aside>
+</section>
